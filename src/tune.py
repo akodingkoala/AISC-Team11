@@ -24,7 +24,7 @@ PARAM_GRID = {
 
 
 def main():
-    df = load_data("both")
+    df = load_data("jobs")
     train, test = split(df)
 
     search = GridSearchCV(
