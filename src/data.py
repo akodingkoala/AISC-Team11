@@ -5,9 +5,11 @@ Shared data loading for the whole team. Everyone imports from here:
     df = load_data("jobs")          # columns: text, label (1 = scam), source
     train, test = split(df)
 
-Put the Kaggle CSVs in data/ (gitignored):
+You only need ONE file in data/ (gitignored):
     data/fake_job_postings.csv   (job ads, target `fraudulent`)
-    data/internship_scams.csv    (internships)
+
+The internship loader below is an OPTIONAL extra. If data/internship_scams.csv
+isn't there, it's skipped automatically -- you do NOT need to download it.
 """
 
 from pathlib import Path
@@ -50,13 +52,23 @@ def load_internships() -> pd.DataFrame:
     return pd.DataFrame({"text": text, "label": to_binary(df[label_col]), "source": "intern"})
 
 
-def load_data(which: str = "both") -> pd.DataFrame:
-    """which = 'jobs', 'intern', or 'both'."""
+def load_data(which: str = "jobs") -> pd.DataFrame:
+    """which = 'jobs' (default), 'intern', or 'both'.
+
+    'both' quietly falls back to job postings only if the optional
+    internship CSV isn't in data/, so older copies of scripts still run.
+    """
     parts = []
     if which in ("jobs", "both"):
         parts.append(load_jobs())
     if which in ("intern", "both"):
-        parts.append(load_internships())
+        if INTERN_PATH.exists():
+            parts.append(load_internships())
+        elif which == "intern":
+            raise SystemExit(f"{INTERN_PATH} not found. The internship dataset is optional; "
+                             "use load_data('jobs') instead.")
+        else:
+            print(f"(Skipping optional {INTERN_PATH}: not found. Using job postings only.)")
     return pd.concat(parts, ignore_index=True)
 
 
