@@ -22,7 +22,7 @@ FIG_DIR = Path("figures")
 
 def main():
     FIG_DIR.mkdir(exist_ok=True)
-    df = load_data("both")
+    df = load_data("jobs")
 
     # 1. K-fold cross-validation: train/test 5 times on different slices -> more honest score.
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
