@@ -4,3 +4,6 @@ joblib
 matplotlib
 seaborn
 streamlit
+fastapi
+uvicorn
+requests
