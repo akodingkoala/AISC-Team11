@@ -13,6 +13,7 @@ from pathlib import Path
 
 import joblib
 import streamlit as st
+from src.company_section import show_company_check
 
 MODEL_PATHS = [Path("models/best_model.joblib"), Path("models/logreg_baseline.joblib")]
 STALE_DAYS = 45  # postings older than this get a warning
@@ -66,6 +67,6 @@ if st.button("Check posting", type="primary") and text.strip():
         age = (date.today() - posted).days
         if age > STALE_DAYS:
             st.warning(f"🕒 Stale posting: up for {age} days. It may already be filled.")
-
+show_company_check()
 st.divider()
 st.caption(f"Model: {model_name}")
