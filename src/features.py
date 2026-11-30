@@ -1,3 +1,14 @@
+"""
+
+JACOB — Week 2: feature engineering.
+
+Hand-made "red flag" features (work on BOTH datasets because they only use the text),
+
+combined with TF-IDF words. Then checks whether they beat words alone.
+
+Run:  python src/features.py
+
+"""
 import pandas as pd
 
 from sklearn.compose import ColumnTransformer
