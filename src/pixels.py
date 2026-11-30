@@ -188,3 +188,44 @@ def favicon():
                 if ch != "." and ch in PALETTE:
                     img.putpixel((x, y), tuple(int(PALETTE[ch][i:i + 2], 16) for i in (1, 3, 5)) + (255,))
     return img.resize((64, 64), Image.NEAREST)
+
+
+PAPER_BLANK = [
+    "KKKKKKK...",
+    "KwwwwwKK..",
+    "KwwwwwwKK.",
+    "KwwwwwwwK.",
+    "KwwwwwwwK.",
+    "KwwwwwwwK.",
+    "KwwwwwwwK.",
+    "KwwwwwwwK.",
+    "KwwwwwwwK.",
+    "KKKKKKKKK.",
+]
+
+PEN = [  # nib at bottom-left (0, 5)
+    "....KK",
+    "...KlK",
+    "..KlK.",
+    ".KlK..",
+    "KyK...",
+    "K.....",
+]
+
+
+def writing_svg(px: int = 3, size: int = 60) -> str:
+    """Animated pixel paper with a pen writing three lines (CSS classes .ln1-3 and .pen in app.py)."""
+    oy = 3  # paper is drawn 3 pixels down so the pen has room above it
+    paper = "".join(
+        f'<rect x="{x * px}" y="{(y + oy) * px}" width="{px}" height="{px}" fill="{PALETTE[c]}"/>'
+        for y, row in enumerate(PAPER_BLANK) for x, c in enumerate(row) if c in PALETTE)
+    lines = ""
+    for i, (y, length, color) in enumerate([(5, 5, "K"), (7, 5, "K"), (9, 3, "b")], start=1):
+        lines += (f'<rect class="ln ln{i}" x="{2 * px}" y="{y * px}" width="{length * px}" height="{px}" '
+                  f'fill="{PALETTE[color]}"/>')
+    pen = "".join(
+        f'<rect x="{x * px}" y="{y * px}" width="{px}" height="{px}" fill="{PALETTE[c]}"/>'
+        for y, row in enumerate(PEN) for x, c in enumerate(row) if c in PALETTE)
+    w, h = 14 * px, 14 * px
+    return (f'<svg class="px writing" width="{size}" height="{size}" viewBox="0 0 {w} {h}" shape-rendering="crispEdges" '
+            f'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">{paper}{lines}<g class="pen">{pen}</g></svg>')

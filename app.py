@@ -20,7 +20,7 @@ import html
 import joblib
 import streamlit as st
 from src.company_section import show_company_check
-from src.pixels import favicon, pixel_svg
+from src.pixels import favicon, pixel_svg, writing_svg
 
 MODEL_PATHS = [Path("models/best_model.joblib"), Path("models/logreg_baseline.joblib")]
 STALE_DAYS = 45  # postings older than this get a warning
@@ -185,6 +185,19 @@ div[data-baseweb="textarea"], div[data-baseweb="input"], div[data-baseweb="base-
        display: flex; align-items: center; justify-content: center; gap: 8px;}
 .foot svg {animation: beat 1.4s ease-in-out infinite;}
 
+svg.writing .ln {transform-box: fill-box; transform-origin: left center;}
+svg.writing .ln1 {animation: ln1 3.6s linear infinite;}
+svg.writing .ln2 {animation: ln2 3.6s linear infinite;}
+svg.writing .ln3 {animation: ln3 3.6s linear infinite;}
+svg.writing .pen {animation: pen 3.6s linear infinite;}
+@keyframes ln1 {0% {transform: scaleX(0);} 22%,88% {transform: scaleX(1);} 96%,100% {transform: scaleX(0);}}
+@keyframes ln2 {0%,25% {transform: scaleX(0);} 47%,88% {transform: scaleX(1);} 96%,100% {transform: scaleX(0);}}
+@keyframes ln3 {0%,50% {transform: scaleX(0);} 66%,88% {transform: scaleX(1);} 96%,100% {transform: scaleX(0);}}
+@keyframes pen {0% {transform: translate(6px, 0);} 22% {transform: translate(21px, 0);}
+  25% {transform: translate(6px, 6px);} 47% {transform: translate(21px, 6px);}
+  50% {transform: translate(6px, 12px);} 66% {transform: translate(15px, 12px);}
+  70% {transform: translate(15px, 10px);} 74% {transform: translate(15px, 12px);}
+  88% {transform: translate(15px, 12px);} 100% {transform: translate(6px, 0);}}
 @keyframes bob {0%,100% {transform: translateY(0) rotate(-4deg);} 50% {transform: translateY(-8px) rotate(4deg);}}
 @keyframes blink {0%,92%,100% {transform: scaleY(1);} 95% {transform: scaleY(0.1);}}
 @keyframes twinkle {0%,100% {opacity: .25; transform: scale(.7);} 50% {opacity: 1; transform: scale(1.15);}}
@@ -246,7 +259,6 @@ st.markdown(f"""
   <div class="spark s1">{pixel_svg("sparkle", 4)}</div>
   <div class="spark s2">{pixel_svg("sparkle", 3)}</div>
   <div class="spark s3">{pixel_svg("sparkle", 3)}</div>
-  <div class="eyebrow pxf">AISC TEAM 11</div>
   <h1 class="pxf">Job &amp; Internship Scam Checker</h1>
   <p>Paste a job or internship posting to see how likely it is to be a scam, and why.</p>
   <div class="pills"><span class="pill">Trained on 17,880 real postings</span><span class="pill">Catches ~9 in 10 scams</span><span class="pill">Right 92% of the time it flags one</span></div>
@@ -258,7 +270,7 @@ if model is None:
     st.stop()
 
 with st.container(border=True):
-    st.markdown(f'<div class="section-title pxf">{pixel_svg("paper", 3)} Check a posting</div>'
+    st.markdown(f'<div class="section-title pxf">{writing_svg(3)} Check a posting</div>'
                 '<div class="section-sub">Paste the title and description. Don\'t have one handy? Try an example.</div>',
                 unsafe_allow_html=True)
     ex1, ex2, _ = st.columns([1, 1, 1.4])
