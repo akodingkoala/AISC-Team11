@@ -29,7 +29,7 @@ RISK_STYLE = {  # (color, label, verdict, icon)
 
 def show_company_check():
     with st.container(border=True):
-        st.markdown(f'<div class="section-title pxf">{pixel_svg("house", 3)} Check the company</div>'
+        st.markdown(f'<div class="section-title pxf">{pixel_svg("house", 5)} Check the company</div>'
                     '<div class="section-sub">Many scams pretend to be real companies. Compare who they '
                     'say they are with how they\'re contacting you.</div>', unsafe_allow_html=True)
         company = st.text_input("Company name", placeholder="e.g. Amazon")
