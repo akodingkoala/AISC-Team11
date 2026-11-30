@@ -31,6 +31,10 @@ COLORS = {
     "l": "#B99CFF",  # lavender hoodie
     "j": "#4A6FB5",  # jeans
     "p": "#FFB3D1",  # pink
+    "k": "#2E2A3A",  # charcoal (judge robe, turtleneck)
+    "h": "#C0563A",  # auburn hair
+    "q": "#7CC68A",  # sage cardigan
+    "g": "#C9CDD6",  # grey hair
 }
 
 # Base body: A = hair, s = skin, C = clothes, L = legs. Arms are added per character.
@@ -189,7 +193,35 @@ def police_dog():
     return svg(inner, "k9", "Police dog wagging its tail")
 
 
-PEOPLE = [businessman, builder, doctor, chemist, pilot, engineer, officer, police_dog]
+def judge():
+    collar = [(4, 7, "w"), (5, 7, "w"), (4, 8, "w"), (3, 11, "k"), (4, 11, "k"), (5, 11, "k"), (6, 11, "k")]
+    body = make_body("g", "S", "k", "k", overlay=collar)
+    gavel = [(8, 8, "k"), (9, 8, "K"), (8, 9, "k"), (9, 9, "K"), (8, 10, "S"),
+             (9, 10, "B"), (10, 10, "B"), (11, 9, "B"), (11, 10, "B"), (11, 11, "B")]
+    inner = rects(grid_cells(body) + arm_down("L", "k", "S")) + group("arm gavel", (8.5, 7.5), gavel)
+    return svg(inner, "judge", "Judge tapping a gavel")
+
+
+def teacher():
+    body = make_body("h", "D", "q", "N", overlay=[(4, 8, "w"), (4, 9, "w")])
+    book = [(1, 8, "q"), (0, 8, "K"), (1, 9, "r"), (0, 9, "r"), (1, 10, "r"), (0, 10, "r"), (2, 9, "K"),
+            (2, 10, "K"), (0, 11, "K"), (1, 11, "K")]
+    pointer = [(8, 8, "q"), (9, 8, "K"), (9, 7, "D"), (10, 6, "B"), (11, 5, "B"), (11, 4, "w")]
+    inner = rects(grid_cells(body) + book) + group("arm point", (8.5, 8), pointer)
+    return svg(inner, "teach", "Teacher pointing with a pointer stick")
+
+
+def architect():
+    glasses = [(2, 4, "K"), (3, 4, "u"), (4, 4, "K"), (5, 4, "K"), (6, 4, "u"), (7, 4, "K")]
+    body = make_body("A", "T", "k", "j", overlay=glasses)
+    blueprint = [(8, 8, "k"), (9, 8, "K"), (8, 9, "T"), (7, 10, "K"), (8, 10, "u"), (9, 10, "u"),
+                 (10, 10, "u"), (11, 10, "K"), (8, 11, "K"), (9, 11, "w"), (10, 11, "K")]
+    inner = rects(grid_cells(body) + arm_down("L", "k", "T")) + group("arm plan", (8.5, 7.5), blueprint)
+    return svg(inner, "arch", "Architect holding a rolled-up blueprint")
+
+
+PEOPLE = [businessman, builder, doctor, chemist, pilot, engineer, judge, teacher, architect,
+          officer, police_dog]
 
 
 def crowd_html() -> str:
@@ -222,6 +254,16 @@ CROWD_CSS = """
 .eng .whole {animation: hop 1.1s ease-in-out infinite;}
 @keyframes hop {0%,100% {transform: translateY(0) scaleY(1);} 10% {transform: translateY(0) scaleY(.9);}
                 45% {transform: translateY(-9px) scaleY(1.04);} 80% {transform: translateY(0) scaleY(1);}}
+/* judge: taps the gavel */
+.judge .gavel {animation: gavel 1.4s ease-in infinite;}
+@keyframes gavel {0%,40%,100% {transform: rotate(0);} 20% {transform: rotate(-40deg);} 30% {transform: rotate(4deg);}}
+/* teacher: points at the board */
+.teach .point {animation: point 1.8s ease-in-out infinite;}
+@keyframes point {0%,100% {transform: rotate(0);} 25% {transform: rotate(-14deg);} 50% {transform: rotate(0);}
+                  75% {transform: rotate(-14deg);}}
+/* architect: lifts the blueprint to look at it */
+.arch .plan {animation: plan 3.2s ease-in-out infinite;}
+@keyframes plan {0%,20%,90%,100% {transform: rotate(0);} 40%,70% {transform: rotate(70deg);}}
 /* police officer: stands steady; the dog wags and bobs its head */
 .cop .whole {animation: sway 4s ease-in-out infinite;}
 .k9 .tail {animation: wag .35s ease-in-out infinite;}
@@ -229,5 +271,5 @@ CROWD_CSS = """
 @keyframes wag {0%,100% {transform: rotate(-28deg);} 50% {transform: rotate(20deg);}}
 @keyframes pant {0%,100% {transform: translateY(0) rotate(0);} 50% {transform: translateY(1px) rotate(-6deg);}}
 .crowd svg.k9 {margin-left: -10px;}
-@media (max-width: 640px) {.crowd {right: 10px; gap: 3px;} .crowd svg {width: 34px; height: 40px;}}
+@media (max-width: 700px) {.crowd {right: 10px; gap: 1px;} .crowd svg {width: 27px; height: 33px;}}
 """
