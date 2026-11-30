@@ -97,6 +97,14 @@ python src/company_check.py "Stripe" --website stripe.com --email jobs@stripe.co
 
 The company check needs an internet connection. Everything else works offline.
 
+## Put it online (Streamlit Community Cloud, free)
+
+1. Go to https://share.streamlit.io and sign in with the GitHub account that owns this repo.
+2. **Create app** → repository `akodingkoala/AISC-Team11`, branch `main`, main file `app.py` → **Deploy**.
+3. The first load downloads the dataset and trains the tuned model (about a minute). After that the app opens instantly.
+
+The app is public to anyone with the link even though the repo is private.
+
 ## Project files
 
 | File | What it does |
