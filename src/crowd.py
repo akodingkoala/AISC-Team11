@@ -1,0 +1,191 @@
+"""
+Hand-made pixel people for the header: six professions, each with its own little animation.
+
+Every character is a 12 x 15 pixel grid. The body is static; the parts that move
+(an arm, a prop, or the whole body) are drawn in their own <g> group so CSS in
+app.py can rotate or bounce them. Same drawing style as the mascot in pixels.py.
+"""
+
+PX = 3  # size of one pixel in the SVG
+
+COLORS = {
+    "K": "#3D2C5C",  # outline
+    "E": "#3D2C5C",  # eyes
+    "R": "#FF9EC6",  # blush
+    "S": "#F6C9A8",  # skin (light)
+    "D": "#C68B5E",  # skin (medium)
+    "T": "#8A5A3B",  # skin (deep)
+    "A": "#3D2C5C",  # hair (dark)
+    "B": "#7A4A2A",  # brown (hair, shovel handle, bag)
+    "Y": "#E9C46A",  # blonde
+    "N": "#22305E",  # navy (suit, pilot)
+    "r": "#E5537A",  # red (tie)
+    "w": "#FFFFFF",  # white (coat, shirt)
+    "o": "#FFC857",  # gold (watch, pilot badge)
+    "y": "#FFD23F",  # hard-hat yellow
+    "O": "#FF8A3D",  # safety orange
+    "G": "#9AA3B5",  # steel grey (shovel, stethoscope)
+    "u": "#8FD3FF",  # goggles / chest piece
+    "v": "#6BE36B",  # green liquid
+    "c": "#6FD3C6",  # teal scrubs
+    "l": "#B99CFF",  # lavender hoodie
+    "j": "#4A6FB5",  # jeans
+    "p": "#FFB3D1",  # pink
+}
+
+# Base body: A = hair, s = skin, C = clothes, L = legs. Arms are added per character.
+TEMPLATE = [
+    "...KKKK.....",
+    "..KAAAAK....",
+    ".KAAAAAAK...",
+    ".KssssssK...",
+    ".KsEssEsK...",
+    ".KsRssRsK...",
+    "..KssssK....",
+    "..KCCCCK....",
+    "..KCCCCK....",
+    "..KCCCCK....",
+    "..KCCCCK....",
+    "..KLLLLK....",
+    "..KLKKLK....",
+    "..KLKKLK....",
+    ".KKK..KKK...",
+]
+
+
+def arm_down(side, sleeve, skin):
+    """A relaxed arm hanging at the side. side: 'L' or 'R'."""
+    x, ox = (1, 0) if side == "L" else (8, 9)
+    return [(x, 8, sleeve), (ox, 8, "K"), (x, 9, sleeve), (ox, 9, "K"), (x, 10, skin), (ox, 10, "K")]
+
+
+def make_body(hair, skin, clothes, legs, top=None, overlay=()):
+    rows = [r.replace("A", hair).replace("s", skin).replace("C", clothes).replace("L", legs) for r in TEMPLATE]
+    if top:  # replace the first rows (hats, caps)
+        for i, r in enumerate(top):
+            rows[i] = r.replace("s", skin).replace("A", hair)
+    grid = [list(r) for r in rows]
+    for x, y, c in overlay:
+        grid[y][x] = c
+    return ["".join(r) for r in grid]
+
+
+def rects(cells):
+    return "".join(f'<rect x="{x * PX}" y="{y * PX}" width="{PX}" height="{PX}" fill="{COLORS[c]}"/>'
+                   for x, y, c in cells if c in COLORS)
+
+
+def grid_cells(rows):
+    return [(x, y, c) for y, row in enumerate(rows) for x, c in enumerate(row) if c != "."]
+
+
+def group(cls, origin, cells):
+    ox, oy = origin
+    return (f'<g class="{cls}" style="transform-origin:{ox * PX}px {oy * PX}px">'
+            f'{rects(cells)}</g>')
+
+
+def svg(inner, cls, title):
+    w, h = 12 * PX, 15 * PX
+    return (f'<svg class="px person {cls}" width="{w + 6}" height="{h + 7}" viewBox="0 0 {w} {h}" '
+            f'shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" role="img" '
+            f'aria-label="{title}"><g class="whole" style="transform-origin:{5 * PX}px {15 * PX}px">'
+            f'{inner}</g></svg>')
+
+
+# ---------------------------------------------------------------- the six people
+
+def businessman():
+    tie = [(3, 7, "w"), (6, 7, "w"), (4, 7, "r"), (5, 7, "r"), (4, 8, "r"), (5, 8, "r"), (4, 9, "r")]
+    body = make_body("A", "D", "N", "N", overlay=tie)
+    watch_arm = [(8, 8, "N"), (9, 8, "K"), (8, 9, "o"), (9, 9, "K"), (8, 10, "D"), (9, 10, "K")]
+    inner = rects(grid_cells(body) + arm_down("L", "N", "D")) + group("arm watch", (8.5, 7.5), watch_arm)
+    return svg(inner, "biz", "Businessman checking his watch")
+
+
+def builder():
+    hat = ["..KKKKKK....", ".KyyyyyyK...", "KyyyyyyyyK.."]
+    vest = [(3, 9, "y"), (4, 9, "y"), (5, 9, "y"), (6, 9, "y")]
+    body = make_body("B", "S", "O", "j", top=hat, overlay=vest)
+    arm = [(8, 8, "O"), (9, 8, "S"), (8, 9, "K")]  # reaching to the shovel
+    shovel = [(10, y, "B") for y in range(3, 12)] + [(9, 3, "B"), (11, 3, "B"),
+              (9, 12, "G"), (10, 12, "G"), (11, 12, "G"), (9, 13, "G"), (10, 13, "G"), (11, 13, "G"),
+              (10, 14, "G")]
+    inner = group("lean", (5, 15), grid_cells(body) + arm_down("L", "O", "S") + arm) + rects(shovel)
+    return svg(inner, "build", "Construction worker leaning on a shovel")
+
+
+def doctor():
+    coat = [(4, 8, "c"), (5, 8, "c"), (4, 9, "c"), (5, 9, "c"), (3, 7, "G"), (6, 7, "G")]
+    body = make_body("B", "T", "w", "c", overlay=coat)
+    wave = [(8, 7, "w"), (9, 7, "K"), (8, 6, "w"), (9, 6, "K"), (8, 5, "T"), (9, 5, "K"),
+            (9, 4, "G"), (10, 4, "G"), (10, 5, "G"), (10, 6, "G"), (10, 7, "u"), (11, 7, "G")]
+    inner = rects(grid_cells(body) + arm_down("L", "w", "T")) + group("arm wave", (8.5, 8), wave)
+    return svg(inner, "doc", "Doctor waving a stethoscope")
+
+
+def chemist():
+    goggles = [(2, 4, "u"), (3, 4, "E"), (4, 4, "u"), (5, 4, "u"), (6, 4, "E"), (7, 4, "u"),
+               (1, 4, "K"), (8, 4, "K"), (4, 9, "l")]
+    body = make_body("Y", "S", "w", "N", overlay=goggles)
+    arm = [(8, 8, "w"), (9, 8, "w"), (10, 8, "S"), (8, 9, "K"), (9, 9, "K")]
+    vial = [(10, 9, "K"), (9, 10, "K"), (10, 10, "w"), (11, 10, "K"), (9, 11, "K"), (10, 11, "v"),
+            (11, 11, "K"), (9, 12, "K"), (10, 12, "v"), (11, 12, "K"), (10, 13, "K")]
+    inner = rects(grid_cells(body) + arm_down("L", "w", "S") + arm) + group("vial", (10.5, 8.5), vial)
+    return svg(inner, "chem", "Chemist with goggles swinging a green vial")
+
+
+def pilot():
+    cap = ["..KKKKKK....", ".KNNoNNNK...", "KKKKKKKKKK.."]
+    suit = [(3, 7, "w"), (6, 7, "w"), (4, 7, "N"), (5, 7, "N"), (4, 9, "o"), (5, 9, "o")]
+    body = make_body("A", "D", "N", "N", top=cap, overlay=suit)
+    salute = [(8, 8, "N"), (9, 8, "K"), (8, 9, "o"), (9, 9, "K"), (8, 10, "D"), (9, 10, "K")]
+    inner = rects(grid_cells(body) + arm_down("L", "N", "D")) + group("arm salute", (8.5, 7.5), salute)
+    return svg(inner, "pilot", "Pilot standing around")
+
+
+def engineer():
+    strap = [(6, 7, "B"), (5, 8, "B"), (4, 9, "B"), (3, 10, "B")]
+    body = make_body("A", "S", "l", "j", overlay=strap)
+    bag = [(0, 10, "K"), (1, 10, "K"), (2, 10, "K"), (0, 11, "B"), (1, 11, "B"), (2, 11, "K"),
+           (0, 12, "B"), (1, 12, "B"), (2, 12, "K"), (0, 13, "K"), (1, 13, "K")]
+    left = [(1, 8, "l"), (0, 8, "K"), (1, 9, "S"), (0, 9, "K")]
+    inner = rects(grid_cells(body) + left + arm_down("R", "l", "S") + bag)
+    return svg(inner, "eng", "Software engineer hopping with a laptop bag")
+
+
+PEOPLE = [businessman, builder, doctor, chemist, pilot, engineer]
+
+
+def crowd_html() -> str:
+    return '<div class="crowd">' + "".join(f() for f in PEOPLE) + "</div>"
+
+
+CROWD_CSS = """
+.hero {padding-bottom: 86px !important;}
+.crowd {position: absolute; right: 22px; bottom: 10px; display: flex; gap: 8px; align-items: flex-end;}
+.crowd svg.person {overflow: visible;}
+.crowd svg.person g {transform-box: view-box;}
+/* businessman: lifts his watch to look at it */
+.biz .watch {animation: watch 4s ease-in-out infinite;}
+@keyframes watch {0%,30%,85%,100% {transform: rotate(0);} 42%,72% {transform: rotate(125deg);}}
+/* construction worker: leans on the shovel */
+.build .lean {animation: lean 3s ease-in-out infinite;}
+@keyframes lean {0%,100% {transform: rotate(0);} 50% {transform: rotate(7deg);}}
+/* doctor: waves the stethoscope around */
+.doc .wave {animation: wave2 1s ease-in-out infinite;}
+@keyframes wave2 {0%,100% {transform: rotate(-22deg);} 50% {transform: rotate(18deg);}}
+/* chemist: the vial dangles and swings */
+.chem .vial {animation: dangle 1.6s ease-in-out infinite;}
+@keyframes dangle {0%,100% {transform: rotate(-20deg);} 50% {transform: rotate(20deg);}}
+/* pilot: sways, salutes now and then */
+.pilot .whole {animation: sway 3.4s ease-in-out infinite;}
+.pilot .salute {animation: salute 5s ease-in-out infinite;}
+@keyframes sway {0%,100% {transform: rotate(-2deg);} 50% {transform: rotate(2deg);}}
+@keyframes salute {0%,55%,90%,100% {transform: rotate(0);} 62%,82% {transform: rotate(165deg);}}
+/* software engineer: hops */
+.eng .whole {animation: hop 1.1s ease-in-out infinite;}
+@keyframes hop {0%,100% {transform: translateY(0) scaleY(1);} 10% {transform: translateY(0) scaleY(.9);}
+                45% {transform: translateY(-9px) scaleY(1.04);} 80% {transform: translateY(0) scaleY(1);}}
+@media (max-width: 640px) {.crowd {right: 10px; gap: 3px;} .crowd svg {width: 34px; height: 40px;}}
+"""
