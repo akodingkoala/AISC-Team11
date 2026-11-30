@@ -9,6 +9,8 @@ To use it, add these 2 lines to app.py:
     show_company_check()                                  # where the section should appear
 """
 
+import html
+
 import streamlit as st
 
 try:  # works when imported from app.py at the repo root
@@ -16,32 +18,42 @@ try:  # works when imported from app.py at the repo root
 except ImportError:
     from company_check import check_company
 
-RISK_STYLE = {
-    "low": ("success", "✅ Low company risk"),
-    "medium": ("warning", "⚠️ Medium company risk: double-check before applying"),
-    "high": ("error", "🚩 High company risk: this may be an impersonation scam"),
+RISK_STYLE = {  # (color, label, verdict)
+    "low": ("#2E8B57", "Low company risk", "No obvious impersonation signs"),
+    "medium": ("#C98A12", "Medium company risk", "Double-check before applying"),
+    "high": ("#C0392B", "High company risk", "This may be an impersonation scam"),
 }
 
 
 def show_company_check():
-    st.divider()
-    st.subheader("🏢 Check the company")
-    st.caption("Many scams pretend to be real companies. Compare who they say they are "
-               "with how they're contacting you.")
+    with st.container(border=True):
+        st.markdown('<div class="section-title">🏢 Check the company</div>'
+                    '<div class="section-sub">Many scams pretend to be real companies. Compare who they '
+                    'say they are with how they\'re contacting you.</div>', unsafe_allow_html=True)
+        company = st.text_input("Company name", placeholder="e.g. Amazon")
+        col1, col2 = st.columns(2)
+        website = col1.text_input("Company website (optional)", placeholder="e.g. amazon.com")
+        email = col2.text_input("Recruiter's email (optional)", placeholder="e.g. jobs@amazon.com")
+        clicked = st.button("Check company", use_container_width=True)
 
-    company = st.text_input("Company name", placeholder="e.g. Amazon")
-    col1, col2 = st.columns(2)
-    website = col1.text_input("Company website (optional)", placeholder="e.g. amazon.com")
-    email = col2.text_input("Recruiter's email (optional)", placeholder="e.g. jobs@amazon.com")
-
-    if st.button("Check company") and company.strip():
+    if clicked and not company.strip():
+        st.info("Enter a company name first.")
+        st.session_state.pop("company_result", None)
+    elif clicked:
         with st.spinner("Looking up the company..."):
-            result = check_company(company, website, email)
+            # Kept in session state so it stays on screen when the posting check runs.
+            st.session_state["company_result"] = (company, check_company(company, website, email))
 
-        kind, label = RISK_STYLE[result["risk"]]
-        getattr(st, kind)(label)
-        for flag in result["red_flags"]:
-            st.write("🚩", flag)
-        for flag in result["green_flags"]:
-            st.write("✅", flag)
+    if "company_result" in st.session_state:
+        company, result = st.session_state["company_result"]
+        color, label, verdict = RISK_STYLE[result["risk"]]
+        flags = "".join(f'<div class="flag red"><b>RED</b> {html.escape(f)}</div>'
+                        for f in result["red_flags"])
+        flags += "".join(f'<div class="flag green"><b>GREEN</b> {html.escape(f)}</div>'
+                         for f in result["green_flags"])
+        st.markdown(f"""
+<div class="result" style="--c:{color}">
+  <div class="label">{label}</div><div class="verdict">{verdict}</div>
+  <div class="advice">{html.escape(company)}</div>
+</div>{flags}""", unsafe_allow_html=True)
         st.caption("This looks for red flags; it can't prove a company is real or fake.")
