@@ -4,8 +4,12 @@ CHRISTY — Week 5/6: Streamlit app.
 Paste a job/internship posting -> scam probability, the words that drove it,
 and a "stale posting" warning if it's been up too long.
 
-Run (from repo root, after someone has run src/logreg_baseline.py or src/tune.py):
+Run (from repo root):
     streamlit run app.py
+
+Uses models/best_model.joblib (from src/tune.py) or models/logreg_baseline.joblib if one
+exists. If neither does (for example on Streamlit Community Cloud), it downloads the
+dataset and trains the tuned model on first start (about a minute), then reuses it.
 """
 
 from datetime import date
@@ -19,12 +23,48 @@ MODEL_PATHS = [Path("models/best_model.joblib"), Path("models/logreg_baseline.jo
 STALE_DAYS = 45  # postings older than this get a warning
 
 
-@st.cache_resource
-def load_model():
+DATA_URL = ("https://huggingface.co/datasets/victor/real-or-fake-fake-jobposting-prediction"
+            "/resolve/main/fake_job_postings.csv")
+
+
+def train_tuned_model():
+    """Train the final tuned model (best settings from src/tune.py) on all postings."""
+    import urllib.request
+
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import Pipeline
+
+    from src.data import JOBS_PATH, load_jobs
+
+    if not JOBS_PATH.exists():
+        JOBS_PATH.parent.mkdir(exist_ok=True)
+        urllib.request.urlretrieve(DATA_URL, JOBS_PATH)
+    df = load_jobs()
+    model = Pipeline([
+        ("tfidf", TfidfVectorizer(stop_words="english", min_df=2, max_features=50_000,
+                                  ngram_range=(1, 2), sublinear_tf=True)),
+        ("clf", LogisticRegression(class_weight="balanced", max_iter=1000, C=10)),
+    ])
+    model.fit(df["text"], df["label"])
+    return model
+
+
+@st.cache_resource(show_spinner="First start: downloading data and training the model (about a minute)...")
+def _cached_model():
+    # Errors aren't cached, so a failed download is retried on the next visit.
     for p in MODEL_PATHS:
         if p.exists():
             return joblib.load(p), p.name
-    return None, None
+    return train_tuned_model(), "tuned logistic regression (trained on startup)"
+
+
+def load_model():
+    try:
+        return _cached_model()
+    except Exception as e:  # no internet, download blocked, etc.
+        st.warning(f"Couldn't download the data to train a model: {e}")
+        return None, None
 
 
 def top_words(model, text, n=8):
@@ -43,7 +83,7 @@ st.caption("AISC Team 11 — paste a posting to check if it looks real.")
 
 model, model_name = load_model()
 if model is None:
-    st.error("No trained model found. Run `python src/logreg_baseline.py` first.")
+    st.error("No trained model found. Run `python src/tune.py` (or `python src/logreg_baseline.py`) first.")
     st.stop()
 
 text = st.text_area("Paste the posting (title + description)", height=220)
