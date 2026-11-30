@@ -20,6 +20,7 @@ import html
 import joblib
 import streamlit as st
 from src.company_section import show_company_check
+from src.crowd import CROWD_CSS, crowd_html
 from src.pixels import favicon, pixel_svg, writing_svg
 
 MODEL_PATHS = [Path("models/best_model.joblib"), Path("models/logreg_baseline.joblib")]
@@ -252,7 +253,7 @@ def use_example(name: str):
 
 
 st.set_page_config(page_title="Job & Internship Scam Checker", page_icon=favicon(), layout="centered")
-st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(CSS.replace("</style>", CROWD_CSS + "</style>"), unsafe_allow_html=True)
 st.markdown(f"""
 <div class="hero">
   <div class="mascot">{pixel_svg("mascot", 7)}</div>
@@ -261,6 +262,7 @@ st.markdown(f"""
   <div class="spark s3">{pixel_svg("sparkle", 3)}</div>
   <h1 class="pxf">Job &amp; Internship Scam Checker</h1>
   <p>Paste a job or internship posting to see how likely it is to be a scam, and why.</p>
+  {crowd_html()}
   <div class="pills"><span class="pill">Trained on 17,880 real postings</span><span class="pill">Catches ~9 in 10 scams</span><span class="pill">Right 92% of the time it flags one</span></div>
 </div>""", unsafe_allow_html=True)
 
