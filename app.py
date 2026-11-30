@@ -99,15 +99,15 @@ EXAMPLES = {
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap');
 #MainMenu, footer {visibility: hidden;}
 html, body, .stApp, .stApp p, .stApp label, .stApp span:not([data-testid="stIconMaterial"]), .stApp div,
-.stApp input, .stApp textarea, .stApp button, .stApp li, .stApp small {font-family: 'Nunito', sans-serif !important;}
-.stApp input, .stApp textarea {font-size: 16px !important;}
+.stApp input, .stApp textarea, .stApp button, .stApp li, .stApp small {font-family: 'Pixelify Sans', monospace !important; letter-spacing: .2px;}
+.stApp input, .stApp textarea {font-size: 17px !important;}
 .stApp {background-color: #FFF6FA;
         background-image: radial-gradient(#F3D9E8 1.2px, transparent 1.2px); background-size: 22px 22px;}
 .block-container {padding-top: 3.5rem; max-width: 800px;}
-.stApp .pxf, .stApp h1.pxf, .stApp .pxf span {font-family: 'Fredoka', 'Nunito', sans-serif !important;}
+.stApp .pxf, .stApp h1.pxf, .stApp .pxf span {font-family: 'Pixelify Sans', monospace !important;}
 svg.px {image-rendering: pixelated; display: inline-block; vertical-align: middle;}
 
 /* header */
@@ -122,8 +122,8 @@ svg.px {image-rendering: pixelated; display: inline-block; vertical-align: middl
           max-width: 520px;}
 .hero p {color: #4E3F6E; font-size: 17px; margin: 0; max-width: 520px;}
 .hero .pills {margin-top: 18px;}
-.hero .pill {display: inline-block; background: #FFFFFF; color: #3D2C5C; font-weight: 800;
-             border: 2px solid #3D2C5C; border-radius: 10px; padding: 4px 12px; font-size: 13px; margin: 0 6px 6px 0;}
+.hero .pill {display: inline-block; background: #FFFFFF; color: #3D2C5C; font-weight: 600;
+             border: 2px solid #3D2C5C; border-radius: 10px; padding: 4px 12px; font-size: 14px; margin: 0 6px 6px 0;}
 .spark {position: absolute; animation: twinkle 1.8s ease-in-out infinite;}
 .spark.s1 {right: 150px; top: 22px;} .spark.s2 {right: 22px; top: 120px; animation-delay: .6s;}
 .spark.s3 {right: 128px; top: 118px; animation-delay: 1.2s;}
@@ -138,8 +138,8 @@ div[data-testid="stLayoutWrapper"] > div[data-testid="stVerticalBlock"]:has(.sec
        box-shadow: 5px 5px 0 #FFB3D1;}
 .section-title {font-size: 24px; font-weight: 600; color: #3D2C5C; margin: 4px 0 2px 0;
                 display: flex; align-items: center; gap: 12px;}
-.section-sub {color: #7A6A96; font-size: 15px; margin-bottom: 12px;}
-.stButton button {border-radius: 12px !important; font-weight: 800 !important; border: 2px solid #3D2C5C !important;
+.section-sub {color: #6B5C86; font-size: 16px; margin-bottom: 12px;}
+.stButton button {border-radius: 12px !important; font-weight: 600 !important; border: 2px solid #3D2C5C !important;
                   background: #FFF0F7 !important; color: #3D2C5C !important; box-shadow: 3px 3px 0 #3D2C5C;
                   transition: transform .08s ease, box-shadow .08s ease;}
 .stButton button:hover {transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #3D2C5C;}
@@ -160,9 +160,9 @@ div[data-baseweb="textarea"], div[data-baseweb="input"], div[data-baseweb="base-
 .result .label {display: inline-block; font-size: 14px; font-weight: 600; letter-spacing: 1px;
                 color: #FFFFFF; background: var(--c); padding: 2px 10px; border-radius: 8px;}
 .result .verdict {font-size: 28px; font-weight: 600; color: #3D2C5C; margin-top: 6px; line-height: 1.1;}
-.result .advice {color: #6B5C86; font-size: 15px; margin-top: 6px;}
+.result .advice {color: #6B5C86; font-size: 16px; margin-top: 6px;}
 .result .pct {font-size: 54px; font-weight: 700; color: var(--c); line-height: 1; text-align: right;}
-.result .pct small {display: block; font-family: 'Nunito', sans-serif; font-size: 11px; font-weight: 800;
+.result .pct small {display: block; font-size: 12px; font-weight: 600;
                     color: #7A6A96; letter-spacing: 1px; text-transform: uppercase; margin-top: 6px;}
 .meter {height: 18px; background: #F4EEFA; border: 2px solid #3D2C5C; border-radius: 6px; margin-top: 20px;
         overflow: hidden; padding: 2px;}
@@ -172,16 +172,16 @@ div[data-baseweb="textarea"], div[data-baseweb="input"], div[data-baseweb="base-
               margin-top: 6px; font-weight: 600;}
 .chips-title {font-size: 16px; font-weight: 600; color: #3D2C5C; margin-top: 18px;}
 .chip {display: inline-block; background: #FFE6F1; color: #B4407A; border: 2px solid #3D2C5C; border-radius: 8px;
-       padding: 3px 11px; font-size: 14px; font-weight: 800; margin: 8px 6px 0 0;}
+       padding: 3px 11px; font-size: 14px; font-weight: 600; margin: 8px 6px 0 0;}
 .note {background: #FFF4DC; border: 2px solid #3D2C5C; color: #7A5410; border-radius: 14px;
        padding: 12px 16px; font-size: 15px; margin-top: 12px; box-shadow: 3px 3px 0 #FFC857;}
-.flag {background: #FFFFFF; border-radius: 14px; padding: 10px 16px; margin-top: 10px; font-size: 15px;
+.flag {background: #FFFFFF; border-radius: 14px; padding: 10px 16px; margin-top: 10px; font-size: 16px;
        color: #3D2C5C; border: 2px solid #3D2C5C; display: flex; align-items: center; gap: 14px;
        animation: popin .3s ease-out both;}
 .flag.red {background: #FFF1F4;} .flag.green {background: #EFFBF5;}
 .flag b {font-size: 13px; min-width: 46px;}
 .flag.red b {color: #D63E6C;} .flag.green b {color: #23875A;}
-.foot {color: #7A6A96; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 700;
+.foot {color: #7A6A96; font-size: 14px; text-align: center; margin-top: 12px; font-weight: 700;
        display: flex; align-items: center; justify-content: center; gap: 8px;}
 .foot svg {animation: beat 1.4s ease-in-out infinite;}
 
