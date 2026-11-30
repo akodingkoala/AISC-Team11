@@ -136,12 +136,12 @@ def chemist():
 
 
 def pilot():
-    cap = ["..KKKKKK....", ".KNNoNNNK...", "KKKKKKKKKK.."]
-    suit = [(3, 7, "w"), (6, 7, "w"), (4, 7, "N"), (5, 7, "N"), (4, 9, "o"), (5, 9, "o")]
-    body = make_body("A", "D", "N", "N", top=cap, overlay=suit)
-    salute = [(8, 8, "N"), (9, 8, "K"), (8, 9, "o"), (9, 9, "K"), (8, 10, "D"), (9, 10, "K")]
-    inner = rects(grid_cells(body) + arm_down("L", "N", "D")) + group("arm salute", (8.5, 7.5), salute)
-    return svg(inner, "pilot", "Pilot standing around")
+    cap = ["..KKKKKK....", ".KwwwwwwK...", "KKNNoNNKKK.."]
+    shirt = [(3, 7, "o"), (6, 7, "o"), (4, 7, "N"), (5, 7, "N"), (4, 8, "N"), (4, 9, "N"), (6, 9, "o")]
+    body = make_body("A", "D", "w", "N", top=cap, overlay=shirt)
+    salute = [(8, 8, "w"), (9, 8, "K"), (8, 9, "w"), (9, 9, "K"), (8, 10, "D"), (9, 10, "K")]
+    inner = rects(grid_cells(body) + arm_down("L", "w", "D")) + group("arm salute", (8.5, 7.5), salute)
+    return svg(inner, "pilot", "Pilot in a captain's hat saluting")
 
 
 def engineer():
@@ -154,7 +154,42 @@ def engineer():
     return svg(inner, "eng", "Software engineer hopping with a laptop bag")
 
 
-PEOPLE = [businessman, builder, doctor, chemist, pilot, engineer]
+def officer():
+    cap = ["..KKKKKK....", ".KNNoNNNK...", "KKKKKKKKK..."]
+    uniform = [(5, 8, "o"), (3, 7, "N"), (6, 7, "N"), (3, 10, "K"), (4, 10, "K"), (5, 10, "K"), (6, 10, "K")]
+    body = make_body("B", "S", "u", "N", top=cap, overlay=uniform)
+    leash_arm = [(8, 8, "u"), (9, 8, "K"), (8, 9, "u"), (9, 9, "K"), (8, 10, "S"), (9, 10, "K"),
+                 (9, 11, "r"), (10, 11, "r"), (11, 12, "r")]
+    inner = rects(grid_cells(body) + arm_down("L", "u", "S") + leash_arm)
+    return svg(inner, "cop", "Police officer holding a leash")
+
+
+def police_dog():
+    """German-shepherd-style K9 facing left toward the officer, in a navy vest."""
+    body = [
+        (2, 6, "K"), (4, 6, "K"),
+        (1, 7, "K"), (2, 7, "B"), (3, 7, "K"), (4, 7, "B"), (5, 7, "K"),
+        (6, 9, "K"), (7, 9, "K"), (8, 9, "K"), (9, 9, "K"), (10, 9, "K"),
+        (6, 10, "N"), (7, 10, "o"), (8, 10, "N"), (9, 10, "B"), (10, 10, "K"),
+        (5, 11, "N"), (6, 11, "N"), (7, 11, "N"), (8, 11, "N"), (9, 11, "D"), (10, 11, "K"),
+        (3, 12, "K"), (4, 12, "D"), (5, 12, "D"), (6, 12, "D"), (7, 12, "D"), (8, 12, "D"), (9, 12, "D"),
+        (10, 12, "K"),
+        (3, 13, "K"), (4, 13, "D"), (5, 13, "K"), (8, 13, "K"), (9, 13, "D"), (10, 13, "K"),
+        (3, 14, "K"), (4, 14, "K"), (5, 14, "K"), (8, 14, "K"), (9, 14, "K"), (10, 14, "K"),
+        (0, 11, "r"),  # leash clip at the collar
+    ]
+    head = [
+        (0, 8, "K"), (1, 8, "B"), (2, 8, "B"), (3, 8, "B"), (4, 8, "B"), (5, 8, "K"),
+        (0, 9, "K"), (1, 9, "D"), (2, 9, "E"), (3, 9, "D"), (4, 9, "B"), (5, 9, "D"),
+        (0, 10, "K"), (1, 10, "D"), (2, 10, "D"), (3, 10, "D"), (4, 10, "D"), (5, 10, "D"),
+        (1, 11, "p"), (2, 11, "K"), (3, 11, "D"), (4, 11, "D"),
+    ]
+    tail = [(11, 10, "B"), (11, 9, "B"), (11, 8, "K")]
+    inner = rects(body) + group("head", (4, 10), head) + group("tail", (10.5, 10.5), tail)
+    return svg(inner, "k9", "Police dog wagging its tail")
+
+
+PEOPLE = [businessman, builder, doctor, chemist, pilot, engineer, officer, police_dog]
 
 
 def crowd_html() -> str:
@@ -187,5 +222,12 @@ CROWD_CSS = """
 .eng .whole {animation: hop 1.1s ease-in-out infinite;}
 @keyframes hop {0%,100% {transform: translateY(0) scaleY(1);} 10% {transform: translateY(0) scaleY(.9);}
                 45% {transform: translateY(-9px) scaleY(1.04);} 80% {transform: translateY(0) scaleY(1);}}
+/* police officer: stands steady; the dog wags and bobs its head */
+.cop .whole {animation: sway 4s ease-in-out infinite;}
+.k9 .tail {animation: wag .35s ease-in-out infinite;}
+.k9 .head {animation: pant 1.2s ease-in-out infinite;}
+@keyframes wag {0%,100% {transform: rotate(-28deg);} 50% {transform: rotate(20deg);}}
+@keyframes pant {0%,100% {transform: translateY(0) rotate(0);} 50% {transform: translateY(1px) rotate(-6deg);}}
+.crowd svg.k9 {margin-left: -10px;}
 @media (max-width: 640px) {.crowd {right: 10px; gap: 3px;} .crowd svg {width: 34px; height: 40px;}}
 """
