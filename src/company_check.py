@@ -177,6 +177,6 @@ if __name__ == "__main__":
     result = check_company(a.company, a.website, a.email, online=not a.offline)
     print(f"\n{result['company']}: {result['risk'].upper()} risk")
     for f in result["red_flags"]:
-        print("  🚩", f)
+        print("  RED:  ", f)
     for f in result["green_flags"]:
-        print("  ✅", f)
+        print("  GREEN:", f)

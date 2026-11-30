@@ -15,26 +15,28 @@ import streamlit as st
 
 try:  # works when imported from app.py at the repo root
     from src.company_check import check_company
+    from src.pixels import pixel_svg
 except ImportError:
     from company_check import check_company
+    from pixels import pixel_svg
 
-RISK_STYLE = {  # (color, label, verdict)
-    "low": ("#2FA872", "✨ Low company risk", "No obvious impersonation signs"),
-    "medium": ("#E8961E", "👀 Medium company risk", "Double-check before applying"),
-    "high": ("#E5537A", "🚩 High company risk", "This may be an impersonation scam"),
+RISK_STYLE = {  # (color, label, verdict, icon)
+    "low": ("#2FA872", "LOW COMPANY RISK", "No obvious impersonation signs", "shield"),
+    "medium": ("#E8961E", "MEDIUM COMPANY RISK", "Double-check before applying", "warn"),
+    "high": ("#E5537A", "HIGH COMPANY RISK", "This may be an impersonation scam", "flag"),
 }
 
 
 def show_company_check():
     with st.container(border=True):
-        st.markdown('<div class="section-title">🏢 Check the company</div>'
+        st.markdown(f'<div class="section-title pxf">{pixel_svg("house", 3)} Check the company</div>'
                     '<div class="section-sub">Many scams pretend to be real companies. Compare who they '
                     'say they are with how they\'re contacting you.</div>', unsafe_allow_html=True)
         company = st.text_input("Company name", placeholder="e.g. Amazon")
         col1, col2 = st.columns(2)
         website = col1.text_input("Company website (optional)", placeholder="e.g. amazon.com")
         email = col2.text_input("Recruiter's email (optional)", placeholder="e.g. jobs@amazon.com")
-        clicked = st.button("🔎 Check company", use_container_width=True)
+        clicked = st.button("Check company", use_container_width=True)
 
     if clicked and not company.strip():
         st.info("Enter a company name first.")
@@ -46,14 +48,16 @@ def show_company_check():
 
     if "company_result" in st.session_state:
         company, result = st.session_state["company_result"]
-        color, label, verdict = RISK_STYLE[result["risk"]]
-        flags = "".join(f'<div class="flag red"><b>🚩 RED</b> {html.escape(f)}</div>'
-                        for f in result["red_flags"])
-        flags += "".join(f'<div class="flag green"><b>💚 GREEN</b> {html.escape(f)}</div>'
-                         for f in result["green_flags"])
+        color, label, verdict, icon = RISK_STYLE[result["risk"]]
+        level = result["risk"]
+        flags = "".join(f'<div class="flag red">{pixel_svg("red_dot", 3)}<b class="pxf">RED</b> '
+                        f'<span>{html.escape(f)}</span></div>' for f in result["red_flags"])
+        flags += "".join(f'<div class="flag green">{pixel_svg("green_dot", 3)}<b class="pxf">GREEN</b> '
+                         f'<span>{html.escape(f)}</span></div>' for f in result["green_flags"])
         st.markdown(f"""
 <div class="result" style="--c:{color}">
-  <div class="label">{label}</div><div class="verdict">{verdict}</div>
-  <div class="advice">{html.escape(company)}</div>
+  <div class="head"><div class="icon {level}">{pixel_svg(icon, 5)}</div>
+    <div><div class="label pxf">{label}</div><div class="verdict pxf">{verdict}</div>
+    <div class="advice">{html.escape(company)}</div></div></div>
 </div>{flags}""", unsafe_allow_html=True)
         st.caption("This looks for red flags; it can't prove a company is real or fake.")
