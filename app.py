@@ -99,13 +99,15 @@ EXAMPLES = {
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
 #MainMenu, footer {visibility: hidden;}
-html, body, .stMarkdown, p, label, input, textarea, button {font-family: 'Nunito', sans-serif !important;}
+html, body, .stApp, .stApp p, .stApp label, .stApp span:not([data-testid="stIconMaterial"]), .stApp div,
+.stApp input, .stApp textarea, .stApp button, .stApp li, .stApp small {font-family: 'Nunito', sans-serif !important;}
+.stApp input, .stApp textarea {font-size: 16px !important;}
 .stApp {background-color: #FFF6FA;
         background-image: radial-gradient(#F3D9E8 1.2px, transparent 1.2px); background-size: 22px 22px;}
 .block-container {padding-top: 3.5rem; max-width: 800px;}
-.pxf {font-family: 'Pixelify Sans', 'Nunito', sans-serif !important;}
+.stApp .pxf, .stApp h1.pxf, .stApp .pxf span {font-family: 'Fredoka', 'Nunito', sans-serif !important;}
 svg.px {image-rendering: pixelated; display: inline-block; vertical-align: middle;}
 
 /* header */
