@@ -104,6 +104,6 @@ print(f"{label}  scam F1 = {f1_score(test['label'], pred):.3f}   "
 
 f"recall = {recall_score(test['label'], pred):.3f}")
 
-if **name** == "**main**":
+if __name__ == "__main__":
 
 main()
