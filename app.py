@@ -153,7 +153,11 @@ def risk_level(p: float) -> str:
 
 
 def result_card(p: float, words: list[str]) -> str:
-    color, label, verdict, advice = RISK[risk_level(p)]
+    level = risk_level(p)
+    color, label, verdict, advice = RISK[level]
+    if level == "low":
+        words = []  # on a real-looking posting, "words that raised the score" is just noise
+    pct = ">99%" if p >= 0.995 else f"{p:.0%}"
     chips = "".join(f'<span class="chip">{html.escape(w)}</span>' for w in words)
     chips_block = (f'<div class="chips-title">Words that raised the score</div>{chips}' if words else "")
     return f"""
@@ -161,7 +165,7 @@ def result_card(p: float, words: list[str]) -> str:
   <div class="top">
     <div><div class="label">{label}</div><div class="verdict">{verdict}</div>
          <div class="advice">{advice}</div></div>
-    <div class="pct">{p:.0%}<small>scam probability</small></div>
+    <div class="pct">{pct}<small>scam probability</small></div>
   </div>
   <div class="meter"><div style="width:{max(p, 0.02):.0%}"></div></div>
   <div class="meter-scale"><span>Real</span><span>Some red flags</span><span>Scam</span></div>
@@ -171,6 +175,7 @@ def result_card(p: float, words: list[str]) -> str:
 
 def use_example(name: str):
     st.session_state["posting"] = EXAMPLES[name]
+    st.session_state.pop("posting_result", None)
 
 
 st.set_page_config(page_title="Job & Internship Scam Checker", page_icon="🔍", layout="centered")
