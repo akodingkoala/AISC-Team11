@@ -43,24 +43,19 @@ RED_FLAGS = {
 }
 
 def add_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Return a copy of df with numeric red-flag columns added."""
 
-"""Return a copy of df with numeric red-flag columns added."""
+    out = df.copy()
+    t = out["text"].fillna("")
 
-out = df.copy()
+    for name, pattern in RED_FLAGS.items():
+        out[name] = t.str.contains(pattern, case=False, regex=True).astype(int)
 
-t = out["text"].fillna("")
+    out["text_length"] = t.str.len()
+    out["exclamations"] = t.str.count("!")
+    out["caps_ratio"] = t.apply(lambda s: sum(c.isupper() for c in s) / max(len(s), 1))
 
-for name, pattern in RED_FLAGS.items():
-
-out[name] = t.str.contains(pattern, case=False, regex=True).astype(int)
-
-out["text_length"] = t.str.len()
-
-out["exclamations"] = t.str.count("!")
-
-out["caps_ratio"] = t.apply(lambda s: sum(c.isupper() for c in s) / max(len(s), 1))
-
-return out
+    return out
 
 NUMERIC = list(RED_FLAGS) + ["text_length", "exclamations", "caps_ratio"]
 
