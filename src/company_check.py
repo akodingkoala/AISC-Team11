@@ -19,7 +19,7 @@ from urllib.parse import urlparse
 
 import requests
 
-HEADERS = {"User-Agent": "AISC-Team11-scam-checker/1.0 (student project)"}
+HEADERS = {"User-Agent": "RedFlag-scam-checker/1.0 (student project)"}
 TIMEOUT = 6  # seconds per lookup
 
 FREE_EMAIL_DOMAINS = {
