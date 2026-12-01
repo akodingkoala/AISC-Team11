@@ -103,7 +103,10 @@ def businessman():
     tie = [(3, 7, "w"), (6, 7, "w"), (4, 7, "r"), (5, 7, "r"), (4, 8, "r"), (5, 8, "r"), (4, 9, "r")]
     body = make_body("A", "D", "N", "N", overlay=tie)
     watch_arm = [(8, 8, "N"), (9, 8, "K"), (8, 9, "o"), (9, 9, "K"), (8, 10, "D"), (9, 10, "K")]
-    inner = rects(grid_cells(body) + arm_down("L", "N", "D")) + group("arm watch", (8.5, 7.5), watch_arm)
+    left = [(1, 8, "N"), (0, 8, "K"), (1, 9, "N"), (0, 9, "K"), (1, 10, "D"), (0, 10, "K")]
+    case = [(0, 11, "B"), (1, 11, "B"), (0, 12, "B"), (1, 12, "B"), (0, 13, "K"), (1, 13, "K")]
+    inner = (rects(grid_cells(body) + left) + group("case", (1, 11), case)
+             + group("arm watch", (8.5, 7.5), watch_arm))
     return svg(inner, "biz", "Businessman checking his watch")
 
 
@@ -224,7 +227,12 @@ def police_dog():
         (1, 11, "p"), (2, 11, "K"), (3, 11, "D"), (4, 11, "D"),
     ]
     tail = [(11, 10, "B"), (11, 9, "B"), (11, 8, "K")]
-    inner = rects(body) + group("head", (4, 10), head) + group("tail", (10.5, 10.5), tail)
+    bark = [(x, 0, "K") for x in range(5)] + [(x, 5, "K") for x in range(5)] + [
+        (0, y, "K") for y in range(1, 5)] + [(4, y, "K") for y in range(1, 5)] + [
+        (1, 1, "w"), (2, 1, "r"), (3, 1, "w"), (1, 2, "w"), (2, 2, "r"), (3, 2, "w"),
+        (1, 3, "w"), (2, 3, "w"), (3, 3, "w"), (1, 4, "w"), (2, 4, "r"), (3, 4, "w")]
+    inner = (rects(body) + group("head", (4, 10), head) + group("tail", (10.5, 10.5), tail)
+             + group("bark", (2, 5), bark))
     return svg(inner, "k9", "Police dog wagging its tail")
 
 
@@ -320,6 +328,26 @@ CROWD_CSS = """
 @keyframes wag {0%,100% {transform: rotate(-28deg);} 50% {transform: rotate(20deg);}}
 @keyframes pant {0%,100% {transform: translateY(0) rotate(0);} 50% {transform: translateY(1px) rotate(-6deg);}}
 .crowd svg.k9 {margin-left: -10px;}
+/* ---------- reactions to the result (the hero gets a mood-* class) ---------- */
+.crowd .bark {display: none;}
+.hero.mood-high .crowd .bark {display: inline; animation: barkpop .45s steps(2) infinite;}
+@keyframes barkpop {0% {transform: translateY(0) scale(1);} 50% {transform: translateY(-2px) scale(1.1);}}
+.hero.mood-high .crowd svg.person .whole {animation: panic .22s linear infinite !important;}
+.hero.mood-high .crowd svg.person:nth-child(odd) .whole {animation-delay: .07s !important;}
+@keyframes panic {0%,100% {transform: translate(-1px, 0);} 50% {transform: translate(1px, -1px);}}
+.hero.mood-high .judge .gavel {animation-duration: .45s;}
+.hero.mood-high .k9 .tail {animation-duration: .18s;}
+.hero.mood-high .biz .case {animation: dropcase .7s ease-in forwards;}
+.hero.mood-high .biz .watch {animation: none;}
+@keyframes dropcase {to {transform: translate(-2px, 5px) rotate(-90deg);}}
+.hero.mood-low .crowd svg.person .whole {animation: cheer .7s ease-in-out infinite !important;}
+.hero.mood-low .crowd svg.person:nth-child(3n+1) .whole {animation-delay: .12s !important;}
+.hero.mood-low .crowd svg.person:nth-child(3n+2) .whole {animation-delay: .24s !important;}
+@keyframes cheer {0%,100% {transform: translateY(0);} 40% {transform: translateY(-8px);}}
+.hero.mood-medium .crowd svg.person .whole {animation: wonder 1.8s ease-in-out infinite !important;}
+@keyframes wonder {0%,100% {transform: rotate(-4deg);} 50% {transform: rotate(4deg);}}
+.hero.mood-checking .crowd svg.person .whole {animation: lookin 1s ease-in-out infinite alternate !important;}
+@keyframes lookin {from {transform: translateY(0);} to {transform: translateY(-2px) rotate(-3deg);}}
 @media (max-width: 900px) {.crowd {right: 10px; gap: 0;} .crowd svg {width: 30px; height: 37px;}}
 @media (max-width: 560px) {.crowd svg {width: 22px; height: 27px;} .hero {padding-bottom: 60px !important;}}
 """

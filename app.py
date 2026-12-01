@@ -16,12 +16,14 @@ from datetime import date
 from pathlib import Path
 
 import html
+import time
 
 import joblib
 import streamlit as st
 from src.company_section import show_company_check
 from src.crowd import CROWD_CSS, crowd_html
-from src.pixels import favicon, pixel_svg, writing_svg
+from src.pixels import favicon, mascot_svg, pixel_svg, writing_svg
+from src.red_flags import check_flags, highlight, overall_verdict
 
 MODEL_PATHS = [Path("models/best_model.joblib"), Path("models/logreg_baseline.joblib")]
 STALE_DAYS = 45  # postings older than this get a warning
@@ -182,8 +184,8 @@ div[data-baseweb="textarea"], div[data-baseweb="input"], div[data-baseweb="base-
 .flag.red {background: #FFF1F4;} .flag.green {background: #EFFBF5;}
 .flag b {font-size: 13px; min-width: 46px;}
 .flag.red b {color: #D63E6C;} .flag.green b {color: #23875A;}
-.foot {color: #7A6A96; font-size: 14px; text-align: center; margin-top: 12px; font-weight: 700;
-       display: flex; align-items: center; justify-content: center; gap: 8px;}
+.foot {color: #7A6A96; font-size: 14px; text-align: center; margin-top: 12px; font-weight: 600; line-height: 1.8;}
+.foot svg {margin: 0 4px;}
 .foot svg {animation: beat 1.4s ease-in-out infinite;}
 
 svg.writing .ln {transform-box: fill-box; transform-origin: left center;}
@@ -199,6 +201,64 @@ svg.writing .pen {animation: pen 3.6s linear infinite;}
   50% {transform: translate(6px, 12px);} 66% {transform: translate(15px, 12px);}
   70% {transform: translate(15px, 10px);} 74% {transform: translate(15px, 12px);}
   88% {transform: translate(15px, 12px);} 100% {transform: translate(6px, 0);}}
+/* mascot moods */
+.hero.mood-checking .mascot {animation: scan .9s ease-in-out infinite alternate;}
+.hero.mood-high .mascot {animation: worry .35s ease-in-out infinite;}
+.hero.mood-low .mascot {animation: bob 1.1s ease-in-out infinite;}
+.hero.mood-medium .mascot {animation: ponder 2s ease-in-out infinite;}
+.hero .spark.extra {display: none;}
+.hero.mood-low .spark.extra {display: block;}
+.spark.s4 {right: 190px; top: 70px; animation-delay: .3s;} .spark.s5 {right: 8px; top: 40px; animation-delay: .9s;}
+svg .sweat {animation: sweat 1s ease-in infinite;}
+@keyframes scan {from {transform: translateX(-36px) rotate(-10deg);} to {transform: translateX(6px) rotate(10deg);}}
+@keyframes worry {0%,100% {transform: translateX(-2px) rotate(-3deg);} 50% {transform: translateX(2px) rotate(3deg);}}
+@keyframes ponder {0%,100% {transform: rotate(-8deg);} 50% {transform: rotate(8deg);}}
+@keyframes sweat {0% {transform: translateY(0); opacity: 1;} 100% {transform: translateY(10px); opacity: 0;}}
+
+/* thinking: the mascot scans a little document */
+.thinking {background: #FFFFFF; border: 3px solid #3D2C5C; border-radius: 24px; padding: 22px 26px; margin: 18px 0 8px;
+           display: flex; align-items: center; gap: 30px; box-shadow: 6px 6px 0 #C9B8FF;}
+.thinking .desk {position: relative; width: 250px; height: 130px; flex: none;}
+.thinking .doc {position: absolute; left: 0; top: 12px; width: 210px; height: 112px; background: #FFFAFD;
+                border: 3px solid #3D2C5C; border-radius: 8px; padding: 10px 14px;}
+.thinking .doc i {display: block; height: 8px; background: #E3DAF2; margin: 8px 0; border-radius: 2px;}
+.thinking .doc i:nth-child(2) {width: 80%;} .thinking .doc i:nth-child(3) {width: 92%;}
+.thinking .doc i:nth-child(4) {width: 60%; background: #FFD1E4;}
+.thinking .scanner {position: absolute; left: 0; top: 0; animation: sweep 1.1s ease-in-out infinite alternate;}
+@keyframes sweep {from {transform: translate(-6px, -4px) rotate(-8deg);} to {transform: translate(150px, 34px) rotate(8deg);}}
+.thinking .think-text {font-size: 24px; color: #3D2C5C;}
+.thinking .think-sub {font-size: 15px; color: #6B5C86; margin-top: 4px;}
+.thinking .dots span {animation: dot 1s infinite;} .thinking .dots span:nth-child(2) {animation-delay: .2s;}
+.thinking .dots span:nth-child(3) {animation-delay: .4s;}
+@keyframes dot {0%,100% {opacity: .2;} 50% {opacity: 1;}}
+
+/* red-flag checklist + highlighted posting */
+.checklist {display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 10px;}
+.check {display: flex; align-items: center; gap: 10px; font-size: 15px; color: #3D2C5C;}
+.check svg {flex: none;}
+.check.hit {color: #B3261E; font-weight: 600;}
+.check small {color: #7A6A96; font-weight: 400;}
+.posting-box {background: #FFFAFD; border: 2px dashed #C9B8FF; border-radius: 14px; padding: 14px 16px;
+              margin-top: 10px; font-size: 15px; line-height: 1.7; color: #3D2C5C; max-height: 260px; overflow: auto;}
+mark.hl-m {background: #FFD1E4; color: #8A1F4F; border-radius: 4px; padding: 0 2px;}
+mark.hl-f {background: #FFF0B8; color: #6B4A06; border-radius: 4px; padding: 0 2px; border-bottom: 2px solid #E8961E;}
+mark.hl-mf {background: #FFD1E4; color: #8A1F4F; border-radius: 4px; padding: 0 2px; border-bottom: 2px solid #E8961E;}
+.legend {font-size: 13px; color: #6B5C86; margin-top: 8px;}
+.legend mark {font-size: 13px;}
+
+/* overall verdict */
+.overall {background: #FFFFFF; border: 3px solid #3D2C5C; border-radius: 24px; padding: 22px 28px; margin-top: 22px;
+          box-shadow: 6px 6px 0 var(--c); animation: popin .35s ease-out both;}
+.overall .kicker {font-size: 14px; color: #6B5C86; letter-spacing: 1px;}
+.overall .head {display: flex; align-items: center; gap: 16px;}
+.overall .label {display: inline-block; font-size: 14px; color: #FFFFFF; padding: 2px 10px; border-radius: 8px; margin-top: 4px;}
+.overall .verdict {font-size: 28px; color: #3D2C5C; margin-top: 4px; line-height: 1.1;}
+.overall .icon.high svg {transform-origin: 8% 90%; animation: wave 1.2s ease-in-out infinite;}
+.overall .icon.medium svg {animation: shake 2.2s ease-in-out infinite;}
+.overall .icon.low svg {animation: bounce 1.6s ease-in-out infinite;}
+.overall ul {margin: 10px 0 0 0; padding-left: 20px; color: #4E3F6E; font-size: 15px;}
+.overall li {margin: 3px 0;}
+
 @keyframes bob {0%,100% {transform: translateY(0) rotate(-4deg);} 50% {transform: translateY(-8px) rotate(4deg);}}
 @keyframes blink {0%,92%,100% {transform: scaleY(1);} 95% {transform: scaleY(0.1);}}
 @keyframes twinkle {0%,100% {opacity: .25; transform: scale(.7);} 50% {opacity: 1; transform: scale(1.15);}}
@@ -225,14 +285,25 @@ def risk_level(p: float) -> str:
     return "high" if p >= 0.7 else "medium" if p >= 0.4 else "low"
 
 
-def result_card(p: float, words: list[str]) -> str:
+def result_card(p: float, words: list[str], text: str, flags: list[dict]) -> str:
     level = risk_level(p)
     color, label, verdict, advice, icon = RISK[level]
-    if level == "low":
-        words = []  # on a real-looking posting, "words that raised the score" is just noise
+    shown_words = [] if level == "low" else words  # on a real-looking posting these are just ordinary words
     pct = ">99%" if p >= 0.995 else f"{p:.0%}"
-    chips = "".join(f'<span class="chip">{html.escape(w)}</span>' for w in words)
-    chips_block = (f'<div class="chips-title pxf">Words that raised the score</div>{chips}' if words else "")
+    checks = "".join(
+        f'<div class="check {"hit" if f["hit"] else ""}">{pixel_svg("box_x" if f["hit"] else "box_ok", 3)}'
+        f'<span>{html.escape(f["label"])}'
+        + (f' <small>("{html.escape(f["example"])}")</small>' if f["hit"] else "") + "</span></div>"
+        for f in flags)
+    n_hit = sum(f["hit"] for f in flags)
+    marked = highlight(text, shown_words)
+    if "<mark" in marked:
+        why = (f'<div class="chips-title pxf">Why: the posting, with what we noticed highlighted</div>'
+               f'<div class="posting-box">{marked}</div>'
+               '<div class="legend"><mark class="hl-m">pink</mark> = words the model linked to scams &nbsp; '
+               '<mark class="hl-f">yellow</mark> = matches a red-flag rule</div>')
+    else:
+        why = '<div class="chips-title pxf">Why: nothing suspicious stood out in the wording.</div>'
     return f"""
 <div class="result" style="--c:{color}">
   <div class="top">
@@ -243,7 +314,57 @@ def result_card(p: float, words: list[str]) -> str:
   </div>
   <div class="meter"><div style="width:{max(p, 0.03):.0%}"></div></div>
   <div class="meter-scale pxf"><span>Real</span><span>Some red flags</span><span>Scam</span></div>
-  {chips_block}
+  <div class="chips-title pxf">Red-flag checklist: {n_hit} of {len(flags)} found</div>
+  <div class="checklist">{checks}</div>
+  {why}
+</div>"""
+
+
+def overall_card(level: str, reasons: list[str]) -> str:
+    color, label, verdict, advice, icon = RISK[level]
+    items = "".join(f"<li>{html.escape(r)}</li>" for r in reasons)
+    return f"""
+<div class="overall" style="--c:{color}">
+  <div class="head"><div class="icon {level}">{pixel_svg(icon, 5)}</div>
+    <div><div class="kicker pxf">OVERALL VERDICT</div><div class="label pxf" style="--c:{color};background:{color}">{label}</div>
+    <div class="verdict pxf">{verdict}</div></div></div>
+  <ul>{items}</ul>
+</div>"""
+
+
+def current_mood() -> str:
+    """Header mood: follows the overall verdict once a posting has been checked."""
+    r = st.session_state.get("posting_result")
+    if not r:
+        return "idle"
+    company = st.session_state.get("company_result")
+    level, _ = overall_verdict(risk_level(r["p"]), r["flags"], company[1]["risk"] if company else None)
+    return level
+
+
+def hero_html(mood: str) -> str:
+    face = {"checking": "squint", "high": "worried", "medium": "normal", "low": "happy"}.get(mood, "normal")
+    return f"""
+<div class="hero mood-{mood}">
+  <div class="mascot">{mascot_svg(7, face)}</div>
+  <div class="spark s1">{pixel_svg("sparkle", 4)}</div>
+  <div class="spark s2">{pixel_svg("sparkle", 3)}</div>
+  <div class="spark s3">{pixel_svg("sparkle", 3)}</div>
+  <div class="spark s4 extra">{pixel_svg("sparkle", 4)}</div>
+  <div class="spark s5 extra">{pixel_svg("sparkle", 3)}</div>
+  <h1 class="pxf">Job &amp; Internship Scam Checker</h1>
+  <p>Paste a job or internship posting to see how likely it is to be a scam, and why.</p>
+  {crowd_html()}
+  <div class="pills"><span class="pill">Trained on 17,880 real postings</span><span class="pill">Catches ~9 in 10 scams</span><span class="pill">Right 92% of the time it flags one</span></div>
+</div>"""
+
+
+THINKING_HTML = f"""
+<div class="thinking">
+  <div class="desk"><div class="doc"><i></i><i></i><i></i><i></i></div>
+    <div class="scanner">{mascot_svg(5, "squint")}</div></div>
+  <div><div class="think-text pxf">Checking the posting<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
+       <div class="think-sub">Reading the words, running the red-flag checklist and the model</div></div>
 </div>"""
 
 
@@ -254,17 +375,8 @@ def use_example(name: str):
 
 st.set_page_config(page_title="Job & Internship Scam Checker", page_icon=favicon(), layout="centered")
 st.markdown(CSS.replace("</style>", CROWD_CSS + "</style>"), unsafe_allow_html=True)
-st.markdown(f"""
-<div class="hero">
-  <div class="mascot">{pixel_svg("mascot", 7)}</div>
-  <div class="spark s1">{pixel_svg("sparkle", 4)}</div>
-  <div class="spark s2">{pixel_svg("sparkle", 3)}</div>
-  <div class="spark s3">{pixel_svg("sparkle", 3)}</div>
-  <h1 class="pxf">Job &amp; Internship Scam Checker</h1>
-  <p>Paste a job or internship posting to see how likely it is to be a scam, and why.</p>
-  {crowd_html()}
-  <div class="pills"><span class="pill">Trained on 17,880 real postings</span><span class="pill">Catches ~9 in 10 scams</span><span class="pill">Right 92% of the time it flags one</span></div>
-</div>""", unsafe_allow_html=True)
+hero_slot = st.empty()
+hero_slot.markdown(hero_html(current_mood()), unsafe_allow_html=True)
 
 model, model_name = load_model()
 if model is None:
@@ -287,20 +399,36 @@ if check and not text.strip():
     st.info("Paste a posting first, or click one of the examples.")
     st.session_state.pop("posting_result", None)
 elif check:
+    hero_slot.markdown(hero_html("checking"), unsafe_allow_html=True)
+    thinking = st.empty()
+    thinking.markdown(THINKING_HTML, unsafe_allow_html=True)
+    started = time.time()
     p = float(model.predict_proba([text])[0, 1])
-    stale = (date.today() - posted).days if posted else 0
+    result = {"p": p, "words": top_words(model, text, n=12), "text": text, "flags": check_flags(text),
+              "age": (date.today() - posted).days if posted else 0}
+    time.sleep(max(0.0, 1.4 - (time.time() - started)))  # let the thinking animation play
+    thinking.empty()
     # Kept in session state so the result stays on screen when the company check runs.
-    st.session_state["posting_result"] = (p, top_words(model, text), stale)
+    st.session_state["posting_result"] = result
 
 if "posting_result" in st.session_state:
-    p, words, age = st.session_state["posting_result"]
-    st.markdown(result_card(p, words), unsafe_allow_html=True)
+    r = st.session_state["posting_result"]
+    age = r["age"]
+    st.markdown(result_card(r["p"], r["words"], r["text"], r["flags"]), unsafe_allow_html=True)
     if age > STALE_DAYS:
         st.markdown(f'<div class="note"><b>Stale posting:</b> it\'s been up for {age} days, '
                     f'so it may already be filled.</div>', unsafe_allow_html=True)
 
 st.write("")
 show_company_check()
+
+if "posting_result" in st.session_state:
+    r = st.session_state["posting_result"]
+    company = st.session_state.get("company_result")
+    level, reasons = overall_verdict(risk_level(r["p"]), r["flags"], company[1]["risk"] if company else None)
+    st.markdown(overall_card(level, reasons), unsafe_allow_html=True)
+
+hero_slot.markdown(hero_html(current_mood()), unsafe_allow_html=True)
 
 st.markdown(f'<div class="foot">Model: {html.escape(model_name)} · Made with {pixel_svg("heart", 3)} by AISC Team 11 · '
             f'Flags risk; it can\'t prove a posting is real or fake.</div>', unsafe_allow_html=True)

@@ -35,7 +35,7 @@ SPRITES = {
         "KpppppppppppppK.",
         "KpppppppppppppK.",
         "KpRRpppppppRRpK.",
-        "KppppppMMpppppK.",
+        "KpppppppppppppK.",
         ".KpppppppppppK..",
         ".KpppppppppppK..",
         "..KpppppppppKH..",
@@ -143,6 +143,24 @@ SPRITES = {
         "KrK.KrK",
         "KK...KK",
     ],
+    "box_x": [
+        "KKKKKKK",
+        "KrwwwrK",
+        "KwrwrwK",
+        "KwwrwwK",
+        "KwrwrwK",
+        "KrwwwrK",
+        "KKKKKKK",
+    ],
+    "box_ok": [
+        "KKKKKKK",
+        "KwwwwwK",
+        "KwwwwgK",
+        "KgwwgwK",
+        "KwgwgwK",
+        "KwwgwwK",
+        "KKKKKKK",
+    ],
     "green_dot": [
         "......K",
         ".....Kg",
@@ -169,9 +187,39 @@ def pixel_svg(name: str, px: int = 4, cls: str = "") -> str:
     rows = SPRITES[name]
     w, h = max(len(r) for r in rows) * px, len(rows) * px
     body = _rects(rows, px)
-    if name == "mascot":  # add blinking eyes as their own group
-        body += f'<g class="blink">{_rects(SPRITES["mascot_eyes"], px)}</g>'
+    if name == "mascot":  # face drawn separately so it can change with the mood
+        return mascot_svg(px, "normal", cls)
     return (f'<svg class="px {cls}" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+            f'shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">{body}</svg>')
+
+
+MASCOT_EYES = {
+    "normal": [(4, 5), (5, 5), (4, 6), (5, 6), (10, 5), (11, 5), (10, 6), (11, 6)],
+    "happy": [(3, 6), (4, 5), (5, 5), (6, 6), (9, 6), (10, 5), (11, 5), (12, 6)],
+    "worried": [(4, 5), (5, 5), (4, 6), (5, 6), (10, 5), (11, 5), (10, 6), (11, 6),
+                (4, 4), (5, 3), (10, 3), (11, 4)],
+    "squint": [(3, 6), (4, 6), (5, 6), (10, 6), (11, 6), (12, 6)],
+}
+MASCOT_MOUTH = {
+    "normal": [(7, 8), (8, 8)],
+    "happy": [(6, 8), (7, 9), (8, 9), (9, 8)],
+    "worried": [(6, 9), (7, 8), (8, 8), (9, 9)],
+    "squint": [(7, 8), (8, 8)],
+}
+
+
+def mascot_svg(px: int = 7, face: str = "normal", cls: str = "") -> str:
+    """The magnifying-glass mascot with a face: normal (blinks), happy, worried (sweats) or squint."""
+    rows = SPRITES["mascot"]
+    w, h = 16 * px, 16 * px
+    body = _rects(rows, px)
+    cell = lambda x, y, c="E": f'<rect x="{x * px}" y="{y * px}" width="{px}" height="{px}" fill="{PALETTE[c]}"/>'
+    eyes = "".join(cell(x, y) for x, y in MASCOT_EYES[face])
+    body += f'<g class="blink">{eyes}</g>' if face == "normal" else eyes
+    body += "".join(cell(x, y, "M") for x, y in MASCOT_MOUTH[face])
+    if face == "worried":
+        body += f'<g class="sweat">{cell(13, 2, "p")}{cell(13, 3, "p")}{cell(14, 3, "p")}</g>'
+    return (f'<svg class="px mascot-svg face-{face} {cls}" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
             f'shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">{body}</svg>')
 
 
@@ -180,13 +228,14 @@ def favicon():
     from PIL import Image
 
     rows = SPRITES["mascot"]
-    eyes = SPRITES["mascot_eyes"]
+    rgb = lambda c: tuple(int(PALETTE[c][i:i + 2], 16) for i in (1, 3, 5)) + (255,)
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for grid in (rows, eyes):
-        for y, row in enumerate(grid):
-            for x, ch in enumerate(row):
-                if ch != "." and ch in PALETTE:
-                    img.putpixel((x, y), tuple(int(PALETTE[ch][i:i + 2], 16) for i in (1, 3, 5)) + (255,))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != "." and ch in PALETTE:
+                img.putpixel((x, y), rgb(ch))
+    for x, y in MASCOT_EYES["normal"] + MASCOT_MOUTH["normal"]:
+        img.putpixel((x, y), rgb("E"))
     return img.resize((64, 64), Image.NEAREST)
 
 
