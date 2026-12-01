@@ -14,6 +14,9 @@ Paste a job or internship posting into the app and you get:
 - **The keywords behind that score**, so you can see which words in the posting pushed it toward "scam"
 - **A stale posting warning** if the posting has been up for more than 45 days (it may already be filled)
 - **A company check**: enter the company name, website and recruiter email to get low / medium / high risk with red and green flags. Many fake postings borrow real company names, so this checks whether the recruiter's email matches the company (free Gmail address, lookalike domain like `amazon-careers-hiring.net`, website that doesn't load)
+- **A red-flag checklist**: fees, moving you to WhatsApp or Telegram, pressure to hurry, asking for your SSN or bank details, easy-money promises and "no experience needed", each shown with the text that triggered it
+- **The posting with highlights**: words the model linked to scams in pink, red-flag rule matches in yellow
+- **One overall verdict** that combines the model score, the checklist and the company check, with plain-English reasons
 
 ## Results
 
@@ -118,6 +121,8 @@ The app is public to anyone with the link even though the repo is private.
 | `src/evaluate.py` | 5-fold cross-validation, confusion matrix and precision-recall chart |
 | `src/tune.py` | Hyperparameter tuning; saves the final model |
 | `src/company_check.py` | Company red-flag check (email vs website, lookalike domains, Wikipedia) |
+| `src/red_flags.py` | Red-flag checklist, posting highlights and the combined overall verdict |
+| `src/pixels.py`, `src/crowd.py` | Hand-made pixel art and animations for the app |
 | `src/company_section.py` | The "Check the company" box in the app |
 | `src/api.py` | FastAPI web API (`/predict`, `/company`, `/check`) |
 | `src/baseline_model.py` | Week 1 first-pass train/test script |
