@@ -22,7 +22,7 @@ import joblib
 import streamlit as st
 from src.company_section import show_company_check
 from src.crowd import CROWD_CSS, crowd_html
-from src.pixels import favicon, mascot_svg, pixel_svg, writing_svg
+from src.pixels import eyes_svg, favicon, mascot_svg, pixel_svg, writing_svg
 from src.red_flags import check_flags, highlight, overall_verdict
 
 MODEL_PATHS = [Path("models/best_model.joblib"), Path("models/logreg_baseline.joblib")]
@@ -154,6 +154,12 @@ div[data-baseweb="textarea"], div[data-baseweb="input"], div[data-baseweb="base-
 /* result */
 .result {background: #FFFFFF; border-radius: 24px; padding: 24px 28px; margin: 18px 0 8px 0;
          border: 3px solid #3D2C5C; box-shadow: 6px 6px 0 var(--c); animation: popin .35s ease-out both;}
+.result.glow-low {background: #F3FFF7; --glow: rgba(120, 220, 160, .55);}
+.result.glow-medium {background: #FFFBEE; --glow: rgba(255, 210, 110, .55);}
+.result.glow-high {background: #FFF4F6; --glow: rgba(255, 140, 165, .55);}
+.result[class*="glow-"] {animation: popin .35s ease-out both, beam 2.4s ease-in-out .35s infinite;}
+@keyframes beam {0%,100% {box-shadow: 6px 6px 0 var(--c), 0 0 14px 2px var(--glow);}
+                 50% {box-shadow: 6px 6px 0 var(--c), 0 0 30px 9px var(--glow);}}
 .result .top {display: flex; align-items: center; justify-content: space-between; gap: 16px;}
 .result .head {display: flex; align-items: center; gap: 16px;}
 .result .icon {flex: none;}
@@ -226,6 +232,12 @@ svg .sweat {animation: sweat 1s ease-in infinite;}
 .thinking .doc i:nth-child(4) {width: 60%; background: #FFD1E4;}
 .thinking .scanner {position: absolute; left: 0; top: 0; animation: sweep 1.1s ease-in-out infinite alternate;}
 @keyframes sweep {from {transform: translate(-6px, -4px) rotate(-8deg);} to {transform: translate(150px, 34px) rotate(8deg);}}
+/* two big eyes looking left and right while shaking */
+.thinking .eyes-wrap {flex: none; animation: eyeshake .5s ease-in-out infinite;}
+.thinking svg.eyes .pupil {animation: look 1.2s steps(1) infinite;}
+@keyframes look {0% {transform: translateX(0);} 25% {transform: translateX(-39px);} 50% {transform: translateX(0);}
+                 75% {transform: translateX(39px);} 100% {transform: translateX(0);}}
+@keyframes eyeshake {0%,100% {transform: translateX(-6px) rotate(-3deg);} 50% {transform: translateX(6px) rotate(3deg);}}
 .thinking .think-text {font-size: 24px; color: #3D2C5C;}
 .thinking .think-sub {font-size: 15px; color: #6B5C86; margin-top: 4px;}
 .thinking .dots span {animation: dot 1s infinite;} .thinking .dots span:nth-child(2) {animation-delay: .2s;}
@@ -305,7 +317,7 @@ def result_card(p: float, words: list[str], text: str, flags: list[dict]) -> str
     else:
         why = '<div class="chips-title pxf">Why: nothing suspicious stood out in the wording.</div>'
     return f"""
-<div class="result" style="--c:{color}">
+<div class="result glow-{level}" style="--c:{color}">
   <div class="top">
     <div class="head"><div class="icon {level}">{pixel_svg(icon, 5)}</div>
       <div><div class="label pxf">{label}</div><div class="verdict pxf">{verdict}</div>
@@ -361,8 +373,7 @@ def hero_html(mood: str) -> str:
 
 THINKING_HTML = f"""
 <div class="thinking">
-  <div class="desk"><div class="doc"><i></i><i></i><i></i><i></i></div>
-    <div class="scanner">{mascot_svg(5, "squint")}</div></div>
+  <div class="eyes-wrap">{eyes_svg(13)}</div>
   <div><div class="think-text pxf">Checking the posting<span class="dots"><span>.</span><span>.</span><span>.</span></span></div>
        <div class="think-sub">Reading the words, running the red-flag checklist and the model</div></div>
 </div>"""

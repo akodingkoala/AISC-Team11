@@ -55,7 +55,7 @@ def show_company_check():
         flags += "".join(f'<div class="flag green">{pixel_svg("green_dot", 3)}<b class="pxf">GREEN</b> '
                          f'<span>{html.escape(f)}</span></div>' for f in result["green_flags"])
         st.markdown(f"""
-<div class="result" style="--c:{color}">
+<div class="result glow-{level}" style="--c:{color}">
   <div class="head"><div class="icon {level}">{pixel_svg(icon, 5)}</div>
     <div><div class="label pxf">{label}</div><div class="verdict pxf">{verdict}</div>
     <div class="advice">{html.escape(company)}</div></div></div>

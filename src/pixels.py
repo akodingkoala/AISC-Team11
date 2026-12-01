@@ -278,3 +278,33 @@ def writing_svg(px: int = 3, size: int = 60) -> str:
     w, h = 14 * px, 14 * px
     return (f'<svg class="px writing" width="{size}" height="{size}" viewBox="0 0 {w} {h}" shape-rendering="crispEdges" '
             f'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">{paper}{lines}<g class="pen">{pen}</g></svg>')
+
+
+EYE = [
+    "...KKKKKK...",
+    ".KKwwwwwwKK.",
+    ".KwwwwwwwwK.",
+    "KwwwwwwwwwwK",
+    "KwwwwwwwwwwK",
+    "KwwwwwwwwwwK",
+    "KwwwwwwwwwwK",
+    "KwwwwwwwwwwK",
+    ".KwwwwwwwwK.",
+    ".KKwwwwwwKK.",
+    "...KKKKKK...",
+]
+PUPIL = [(4, 4, "K"), (5, 4, "K"), (6, 4, "K"), (7, 4, "K"),
+         (4, 5, "K"), (5, 5, "w"), (6, 5, "K"), (7, 5, "K"),
+         (4, 6, "K"), (5, 6, "K"), (6, 6, "K"), (7, 6, "K")]
+
+
+def eyes_svg(px: int = 9) -> str:
+    """Two big pixel eyes whose pupils dart left and right (animated by .pupil in app.py)."""
+    cell = lambda x, y, c: f'<rect x="{x * px}" y="{y * px}" width="{px}" height="{px}" fill="{PALETTE[c]}"/>'
+    out = ""
+    for ox in (0, 14):  # second eye 14 pixels to the right
+        out += "".join(cell(x + ox, y, c) for y, row in enumerate(EYE) for x, c in enumerate(row) if c != ".")
+        out += f'<g class="pupil">{"".join(cell(x + ox, y, c) for x, y, c in PUPIL)}</g>'
+    w, h = 26 * px, 11 * px
+    return (f'<svg class="px eyes" width="{w}" height="{h}" viewBox="0 0 {w} {h}" shape-rendering="crispEdges" '
+            f'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">{out}</svg>')
