@@ -66,7 +66,7 @@ def build_model(use_flags: bool = True):
 
 def main():
 
-    df = add_features(load_data("both"))
+    df = add_features(load_data("jobs"))
 
     train, test = split(df)
 
