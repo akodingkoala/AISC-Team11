@@ -1,10 +1,10 @@
-# Job & Internship Scam Checker
+# Red Flag
 
-AISC Team 11
+**The job & internship scam checker.** Built for the Beginner AI Project Cycle.
 
 **Try it live:** https://aisc-team11-5rrak5vzewvulgmd3k6mpw.streamlit.app
 
-Fake job and internship postings target students who are eager to land their first role coming out of college or even while they are in college. They ask for "registration fees," move the conversation to WhatsApp or Telegram, or collect personal information. Our app lets you paste a posting and tells you how likely it is to be a scam, and why.
+Fake job and internship postings target students who are eager to land their first role coming out of college or even while they are in college. They ask for "registration fees," move the conversation to WhatsApp or Telegram, or collect personal information. Red Flag lets you paste a posting and tells you how likely it is to be a scam, and why.
 
 ## What it does
 

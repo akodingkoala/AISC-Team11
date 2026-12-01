@@ -24,7 +24,7 @@ except ImportError:
 
 MODEL_PATHS = [Path("models/best_model.joblib"), Path("models/logreg_baseline.joblib")]
 
-app = FastAPI(title="Job & Internship Scam Checker API", version="1.0")
+app = FastAPI(title="Red Flag API", version="1.0")
 
 
 def load_model():

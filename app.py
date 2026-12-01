@@ -123,6 +123,10 @@ svg.px {image-rendering: pixelated; display: inline-block; vertical-align: middl
                 border-radius: 10px; margin-bottom: 12px;}
 .hero h1 {color: #3D2C5C; font-size: 40px; line-height: 1.1; margin: 0 0 8px 0; padding: 0; font-weight: 700;
           max-width: 520px;}
+.hero .brand {display: flex; align-items: center; gap: 16px; margin-bottom: 2px;}
+.hero .brand h1 {font-size: 52px !important; margin: 0 !important;}
+.hero .brand-flag svg {transform-origin: 8% 90%; animation: wave 1.2s ease-in-out infinite;}
+.hero .tagline {font-size: 20px; color: #B4407A; margin: 2px 0 10px 0; font-weight: 600;}
 .hero p {color: #4E3F6E; font-size: 17px; margin: 0; max-width: 520px;}
 .hero .pills {margin-top: 18px;}
 .hero .pill {display: inline-block; background: #FFFFFF; color: #3D2C5C; font-weight: 600;
@@ -364,7 +368,8 @@ def hero_html(mood: str) -> str:
   <div class="spark s3">{pixel_svg("sparkle", 3)}</div>
   <div class="spark s4 extra">{pixel_svg("sparkle", 4)}</div>
   <div class="spark s5 extra">{pixel_svg("sparkle", 3)}</div>
-  <h1 class="pxf">Job &amp; Internship Scam Checker</h1>
+  <div class="brand"><div class="brand-flag">{pixel_svg("flag", 6)}</div><h1 class="pxf">Red Flag</h1></div>
+  <div class="tagline pxf">The job &amp; internship scam checker</div>
   <p>Paste a job or internship posting to see how likely it is to be a scam, and why.</p>
   {crowd_html()}
   <div class="pills"><span class="pill">Trained on 17,880 real postings</span><span class="pill">Catches ~9 in 10 scams</span><span class="pill">Right 92% of the time it flags one</span></div>
@@ -384,7 +389,7 @@ def use_example(name: str):
     st.session_state.pop("posting_result", None)
 
 
-st.set_page_config(page_title="Job & Internship Scam Checker", page_icon=favicon(), layout="centered")
+st.set_page_config(page_title="Red Flag · Job & Internship Scam Checker", page_icon=favicon(), layout="centered")
 st.markdown(CSS.replace("</style>", CROWD_CSS + "</style>"), unsafe_allow_html=True)
 hero_slot = st.empty()
 hero_slot.markdown(hero_html(current_mood()), unsafe_allow_html=True)
@@ -441,5 +446,5 @@ if "posting_result" in st.session_state:
 
 hero_slot.markdown(hero_html(current_mood()), unsafe_allow_html=True)
 
-st.markdown(f'<div class="foot">Model: {html.escape(model_name)} · Made with {pixel_svg("heart", 3)} by AISC Team 11 · '
+st.markdown(f'<div class="foot">Model: {html.escape(model_name)} · Made with {pixel_svg("heart", 3)} by the Red Flag team · '
             f'Flags risk; it can\'t prove a posting is real or fake.</div>', unsafe_allow_html=True)
