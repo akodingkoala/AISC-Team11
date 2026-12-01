@@ -35,6 +35,8 @@ COLORS = {
     "h": "#C0563A",  # auburn hair
     "q": "#7CC68A",  # sage cardigan
     "g": "#C9CDD6",  # grey hair
+    "z": "#D9B77E",  # khaki
+    "e": "#7C8A4A",  # olive
 }
 
 # Base body: A = hair, s = skin, C = clothes, L = legs. Arms are added per character.
@@ -196,6 +198,32 @@ def farmer():
     return svg(inner, "farm", "Farmer holding a pitchfork")
 
 
+def zookeeper():
+    hat = ["...KKKK.....", "..KzzzzK....", "KKeeeeeeKK.."]
+    pockets = [(3, 8, "e"), (6, 8, "e"), (3, 7, "z"), (6, 7, "z")]
+    body = make_body("B", "S", "z", "e", top=hat, overlay=pockets)
+    fish_arm = [(8, 8, "z"), (9, 8, "K"), (8, 9, "z"), (9, 9, "K"), (8, 10, "S"), (9, 10, "K"),
+                (9, 11, "u"), (10, 11, "u"), (11, 11, "G"), (11, 10, "G"), (10, 12, "K")]
+    inner = rects(grid_cells(body) + arm_down("L", "z", "S")) + group("arm feed", (8.5, 7.5), fish_arm)
+    return svg(inner, "zoo", "Zookeeper holding out a fish")
+
+
+def penguin():
+    body = [
+        (3, 8, "K"), (4, 8, "K"), (5, 8, "K"), (6, 8, "K"),
+        (2, 9, "K"), (3, 9, "K"), (4, 9, "w"), (5, 9, "w"), (6, 9, "K"), (7, 9, "K"),
+        (2, 10, "K"), (3, 10, "w"), (4, 10, "E"), (5, 10, "w"), (6, 10, "E"), (7, 10, "K"),
+        (2, 11, "K"), (3, 11, "w"), (4, 11, "O"), (5, 11, "O"), (6, 11, "w"), (7, 11, "K"),
+        (2, 12, "K"), (3, 12, "w"), (4, 12, "w"), (5, 12, "w"), (6, 12, "w"), (7, 12, "K"),
+        (3, 13, "K"), (4, 13, "w"), (5, 13, "w"), (6, 13, "K"),
+        (3, 14, "O"), (4, 14, "O"), (5, 14, "O"), (6, 14, "O"),
+    ]
+    left_wing = [(1, 11, "K"), (1, 12, "K")]
+    right_wing = [(8, 11, "K"), (8, 12, "K")]
+    inner = (rects(body) + group("wing wl", (1.5, 11), left_wing) + group("wing wr", (8.5, 11), right_wing))
+    return svg(inner, "peng", "Penguin waddling")
+
+
 def officer():
     cap = ["..KKKKKK....", ".KNNoNNNK...", "KKKKKKKKK..."]
     uniform = [(5, 8, "o"), (3, 7, "N"), (6, 7, "N"), (3, 10, "K"), (4, 10, "K"), (5, 10, "K"), (6, 10, "K")]
@@ -264,7 +292,7 @@ def architect():
 
 
 PEOPLE = [businessman, builder, doctor, chemist, pilot, engineer, judge, teacher, architect,
-          chef, painter, farmer, officer, police_dog]
+          chef, painter, farmer, zookeeper, penguin, officer, police_dog]
 
 
 def crowd_html() -> str:
@@ -321,6 +349,16 @@ CROWD_CSS = """
 /* farmer: thumps the pitchfork */
 .farm .fork {animation: thump 1.5s ease-in-out infinite;}
 @keyframes thump {0%,100% {transform: translateY(0);} 40% {transform: translateY(-5px);} 55% {transform: translateY(0);}}
+/* zookeeper: holds the fish out to the penguin; the penguin waddles and flaps */
+.zoo .feed {animation: feed 2.6s ease-in-out infinite;}
+@keyframes feed {0%,25%,90%,100% {transform: rotate(0);} 40%,75% {transform: rotate(-55deg);}}
+.peng .whole {animation: waddle .5s ease-in-out infinite alternate;}
+.peng .wl {animation: flapl .25s ease-in-out infinite alternate;}
+.peng .wr {animation: flapr .25s ease-in-out infinite alternate;}
+@keyframes waddle {from {transform: rotate(-8deg);} to {transform: rotate(8deg);}}
+@keyframes flapl {from {transform: rotate(0);} to {transform: rotate(35deg);}}
+@keyframes flapr {from {transform: rotate(0);} to {transform: rotate(-35deg);}}
+.crowd svg.peng {margin-left: -12px;}
 /* police officer: stands steady; the dog wags and bobs its head */
 .cop .whole {animation: sway 4s ease-in-out infinite;}
 .k9 .tail {animation: wag .35s ease-in-out infinite;}
