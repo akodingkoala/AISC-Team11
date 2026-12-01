@@ -158,6 +158,41 @@ def engineer():
     return svg(inner, "eng", "Software engineer hopping with a laptop bag")
 
 
+def chef():
+    hat = [".KwwwwwK....", ".KwwwwwwK...", "..KKKKKK...."]
+    coat = [(4, 7, "r"), (5, 7, "r"), (4, 8, "K"), (5, 9, "K"), (4, 10, "K")]
+    body = make_body("A", "S", "w", "k", top=hat, overlay=coat)
+    pan = [(8, 8, "w"), (9, 8, "K"), (8, 9, "w"), (9, 9, "K"), (8, 10, "S"), (9, 10, "k"),
+           (10, 10, "G"), (11, 10, "G"), (10, 11, "K"), (11, 11, "K")]
+    pancake = [(10, 9, "o"), (11, 9, "o")]
+    inner = (rects(grid_cells(body) + arm_down("L", "w", "S")) + group("arm pan", (8.5, 7.5), pan)
+             + group("pancake", (10.5, 9.5), pancake))
+    return svg(inner, "chef", "Chef flipping a pancake")
+
+
+def painter():
+    beret = ["....KKK.....", "..KrrrrK....", ".KrrrrrrKK.."]
+    smock = [(3, 8, "p"), (6, 9, "y"), (4, 10, "v"), (5, 8, "l")]
+    body = make_body("B", "T", "u", "N", top=beret, overlay=smock)
+    brush = [(8, 8, "u"), (9, 8, "K"), (9, 7, "T"), (10, 6, "B"), (11, 5, "B")]
+    tip = '<rect class="tip" x="{}" y="{}" width="{}" height="{}"/>'.format(11 * PX, 4 * PX, PX, PX)
+    palette_board = [(0, 9, "B"), (1, 9, "B"), (0, 10, "B"), (1, 10, "p"), (2, 10, "K"), (0, 11, "y"),
+                     (1, 11, "B"), (0, 12, "K"), (1, 12, "K")]
+    inner = (rects(grid_cells(body) + palette_board)
+             + f'<g class="arm dab" style="transform-origin:{8.5 * PX}px {8 * PX}px">{rects(brush)}{tip}</g>')
+    return svg(inner, "paint", "Painter dabbing with a paintbrush")
+
+
+def farmer():
+    hat = ["...KKKK.....", "..KyyyyK....", "KyyyyyyyyK.."]
+    overalls = [(3, 7, "r"), (6, 7, "r"), (3, 8, "o"), (6, 8, "o")]
+    body = make_body("B", "D", "j", "j", top=hat, overlay=overalls)
+    fork = ([(9, 0, "G"), (11, 0, "G"), (9, 1, "G"), (11, 1, "G"), (9, 2, "G"), (10, 2, "G"), (11, 2, "G")]
+            + [(10, y, "B") for y in range(3, 14)] + [(8, 8, "j"), (9, 8, "D"), (9, 9, "K")])
+    inner = rects(grid_cells(body) + arm_down("L", "j", "D")) + group("fork", (10, 14), fork)
+    return svg(inner, "farm", "Farmer holding a pitchfork")
+
+
 def officer():
     cap = ["..KKKKKK....", ".KNNoNNNK...", "KKKKKKKKK..."]
     uniform = [(5, 8, "o"), (3, 7, "N"), (6, 7, "N"), (3, 10, "K"), (4, 10, "K"), (5, 10, "K"), (6, 10, "K")]
@@ -221,7 +256,7 @@ def architect():
 
 
 PEOPLE = [businessman, builder, doctor, chemist, pilot, engineer, judge, teacher, architect,
-          officer, police_dog]
+          chef, painter, farmer, officer, police_dog]
 
 
 def crowd_html() -> str:
@@ -230,7 +265,7 @@ def crowd_html() -> str:
 
 CROWD_CSS = """
 .hero {padding-bottom: 86px !important;}
-.crowd {position: absolute; right: 22px; bottom: 10px; display: flex; gap: 8px; align-items: flex-end;}
+.crowd {position: absolute; right: 18px; bottom: 10px; display: flex; gap: 3px; align-items: flex-end;}
 .crowd svg.person {overflow: visible;}
 .crowd svg.person g {transform-box: view-box;}
 /* businessman: lifts his watch to look at it */
@@ -264,6 +299,20 @@ CROWD_CSS = """
 /* architect: lifts the blueprint to look at it */
 .arch .plan {animation: plan 3.2s ease-in-out infinite;}
 @keyframes plan {0%,20%,90%,100% {transform: rotate(0);} 40%,70% {transform: rotate(70deg);}}
+/* chef: flips a pancake */
+.chef .pan {animation: pan 1.6s ease-in-out infinite;}
+.chef .pancake {animation: flip 1.6s ease-in-out infinite;}
+@keyframes pan {0%,100% {transform: rotate(0);} 15% {transform: rotate(-12deg);} 30% {transform: rotate(0);}}
+@keyframes flip {0%,15% {transform: translateY(0) rotate(0);} 35% {transform: translateY(-10px) rotate(180deg);}
+                 55%,100% {transform: translateY(0) rotate(360deg);}}
+/* painter: dabs the brush, the paint changes colour */
+.paint .dab {animation: dab 1.2s ease-in-out infinite;}
+.paint .tip {animation: tip 3.6s steps(1) infinite; fill: #F0628E;}
+@keyframes dab {0%,100% {transform: rotate(0);} 50% {transform: rotate(18deg);}}
+@keyframes tip {0% {fill: #F0628E;} 33% {fill: #FFC857;} 66% {fill: #6BE36B;}}
+/* farmer: thumps the pitchfork */
+.farm .fork {animation: thump 1.5s ease-in-out infinite;}
+@keyframes thump {0%,100% {transform: translateY(0);} 40% {transform: translateY(-5px);} 55% {transform: translateY(0);}}
 /* police officer: stands steady; the dog wags and bobs its head */
 .cop .whole {animation: sway 4s ease-in-out infinite;}
 .k9 .tail {animation: wag .35s ease-in-out infinite;}
@@ -271,5 +320,6 @@ CROWD_CSS = """
 @keyframes wag {0%,100% {transform: rotate(-28deg);} 50% {transform: rotate(20deg);}}
 @keyframes pant {0%,100% {transform: translateY(0) rotate(0);} 50% {transform: translateY(1px) rotate(-6deg);}}
 .crowd svg.k9 {margin-left: -10px;}
-@media (max-width: 700px) {.crowd {right: 10px; gap: 1px;} .crowd svg {width: 27px; height: 33px;}}
+@media (max-width: 900px) {.crowd {right: 10px; gap: 0;} .crowd svg {width: 30px; height: 37px;}}
+@media (max-width: 560px) {.crowd svg {width: 22px; height: 27px;} .hero {padding-bottom: 60px !important;}}
 """
